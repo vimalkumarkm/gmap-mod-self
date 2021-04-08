@@ -1,0 +1,11 @@
+gmap-mod-self (0.0.7) unstable; urgency=medium
+
+  * Add README and CHANGELOG
+
+ -- Matthias FRANCK <matthias.franck_ext@softathome.com>  Wed, 07 Apr 2021 12:55:06 +0000
+
+gmap-mod-self (0.0.6) unstable; urgency=medium
+
+  * Initial version
+
+ -- DE HERDT peter <peter.deherdt01@gmail.com>  Wed, 06 Jul 2020 14:03:00 +0100

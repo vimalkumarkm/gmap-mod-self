@@ -1,0 +1,18 @@
+%config {
+    func-return = {
+        network_device_status = "../common/data/network_devices.json",
+        system_board = "../common/data/system_board.json"
+    };
+}
+
+%define {
+    object network {
+        object device {
+            htable status();
+        }
+    }
+
+    object system {
+        htable board();
+    }
+}

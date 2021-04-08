@@ -1,0 +1,31 @@
+%config {
+    // Application name
+    name = "gmap-mod-self";
+
+    // amxo parser config-options
+    import-dbg = true;
+
+    // SAHTRACE
+    sahtrace = {
+        type = "stdout",
+        level = 500
+    };
+    trace-zones =  [ "gmap-self", "gmap-self-calls", "gmap-self-main" ];
+
+    hgw-name = "HGW";
+
+    import-dirs = [
+                ".",
+                "${prefix}${plugin-dir}/${name}",
+                "${prefix}${plugin-dir}/modules",
+                "${prefix}/usr/lib/x86_64-linux-gnu/amx/${name}",
+                "${prefix}/ust/lib/x86_64-linux-gnu/amx/modules"
+    ];
+}
+
+import "${name}.so" as "${name}";
+#include "mod_sahtrace.odl";
+
+%define {
+    entry-point gmap-mod-self.gmap_self_main_sop;
+}

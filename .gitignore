@@ -1,0 +1,5 @@
+**/output/*
+**/run_test
+.idea/*
+.local/*
+**/*.uncrustify
