@@ -4,7 +4,7 @@ include ../makefile.inc
 OBJDIR = ../output/$(MACHINE)
 
 # TARGETS
-TARGET_SO = $(OBJDIR)/$(COMPONENT).so.$(VERSION)
+TARGET_SO = $(OBJDIR)/$(COMPONENT).so
 
 # directories
 # source directories
@@ -39,7 +39,7 @@ LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC -lamxj -lamxc -lamxd -lgmap-client -l
 all: $(TARGET_SO)
 
 $(TARGET_SO): $(OBJECTS)
-	$(CC) -Wl,-soname,$(COMPONENT).so.$(VMAJOR) -o $@ $(OBJECTS) $(LDFLAGS)
+	$(CC) -Wl,-soname,$(COMPONENT).so -o $@ $(OBJECTS) $(LDFLAGS)
 
 -include $(OBJECTS:.o=.d)
 

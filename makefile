@@ -9,7 +9,7 @@ PKGDIR = ./output/$(MACHINE)/pkg/
 define install_to
 	$(INSTALL) -D -p -m 0755 odl/gmap-mod-self.odl $(1)/etc/amx/$(COMPONENT)/gmap-mod-self.odl
 	$(INSTALL) -d -m 0755 $(1)$(BINDIR)
-	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so.$(VERSION) $(1)$(LIBDIR)/amx/$(COMPONENT)/$(COMPONENT).so.$(VERSION)
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(1)$(LIBDIR)/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(1)$(INITDIR)/$(COMPONENT)
 endef
 
@@ -36,8 +36,6 @@ clean:
 
 install: all
 	$(call install_to,$(DEST))
-	ln -sfr $(DEST)$(LIBDIR)/amx/$(COMPONENT)/$(COMPONENT).so.$(VERSION) $(DEST)$(LIBDIR)/amx/$(COMPONENT)/$(COMPONENT).so.$(VMAJOR)
-	ln -sfr $(DEST)$(LIBDIR)/amx/$(COMPONENT)/$(COMPONENT).so.$(VERSION) $(DEST)$(LIBDIR)/amx/$(COMPONENT)/$(COMPONENT).so
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
 
 package: all
