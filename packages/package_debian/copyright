@@ -1,6 +1,6 @@
 Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: gmap-mod-self
-Source: https://gitlab.com/soft.at.home/ambiorix/libraries/libamxc
+Source: https://gitlab.com/soft.at.home/gmap/applications/gmap-mod-self
 
 Files: *
 Copyright: 2020 SoftAtHome
