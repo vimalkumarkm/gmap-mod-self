@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.0.9 - 2021-05-03(10:23:15 +0000)
+
+### Fixes
+
+- Fix package copyright path
+
+## Release 0.0.8 - 2021-04-13(09:30:11 +0000)
+
+### Changes
+
+- Modules and plugins should not have a version extension in their names
+
 ## Release 0.0.7 - 2021-04-07(12:55:05 +0000)
 
 ### Changes
