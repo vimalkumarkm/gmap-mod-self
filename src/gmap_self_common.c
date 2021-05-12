@@ -117,7 +117,7 @@ bool gmap_self_update_wired_device(const char* dev_name, amxc_var_t* dev_value) 
     // get the highest supported link speed, this is the last element of 'link-supported' list
     amxc_var_t* dev_link_supported = GET_ARG(dev_value, "link-supported");
     size_t size = amxc_llist_size(amxc_var_get_const_amxc_llist_t(dev_link_supported));
-    const int64_t dev_highest_link_supported = atoi(GETI_CHAR(dev_link_supported, size - 1));
+    const int64_t dev_highest_link_supported = amxc_var_dyncast(int64_t, GETI_ARG(dev_link_supported, size - 1));
 
     amxc_var_t params;
     amxc_var_init(&params);
