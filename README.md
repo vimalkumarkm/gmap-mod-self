@@ -243,3 +243,6 @@ Devices.Device.1.LDevice
 Devices.Device.1.Names
 Devices.Device.1.UDevice
 ```
+
+## Startup script
+gmap-mod-self will be started, by the startup script of gmap-server
