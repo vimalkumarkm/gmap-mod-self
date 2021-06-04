@@ -244,7 +244,7 @@ bool gmap_self_create_devices(void) {
     // get devices from netifd
     amxc_var_t* data = gmap_self_call_network_device_status();
     if(!data) {
-        SAH_TRACEZ_ERROR(ME, "no answer received from 'system board' call");
+        SAH_TRACEZ_ERROR(ME, "no answer received from 'network.device status' call");
         success = false;
         goto exit;
     }
@@ -327,23 +327,23 @@ bool gmap_self_update_hgw(const char* hgw_name) {
     SAH_TRACEZ_IN(ME);
     bool success = true;
     const char* model = NULL;
-    amxc_var_t* sysboard_release = NULL;
+    amxc_var_t* deviceInfo_data = NULL;
     const char* description = NULL;
     const char* version = NULL;
     amxc_var_t hgw_params;
 
-    // perform 'ubus call system board'
-    amxc_var_t* sysboard = gmap_self_call_system_board();
-    if(!sysboard) {
-        SAH_TRACEZ_ERROR(ME, "no answer received on 'system board' call");
+    // perform 'ubus call DeviceInfo get'
+    amxc_var_t* deviceInfo = gmap_self_call_deviceinfo_get();
+    if(!deviceInfo) {
+        SAH_TRACEZ_ERROR(ME, "no answer received on 'DeviceInfo _get' call");
         success = false;
         goto exit;
     }
 
-    model = GET_CHAR(sysboard, "model");
-    sysboard_release = GET_ARG(sysboard, "release");
-    description = GET_CHAR(sysboard_release, "description");
-    version = GET_CHAR(sysboard_release, "version");
+    deviceInfo_data = GET_ARG(deviceInfo, "DeviceInfo.");
+    model = GET_CHAR(deviceInfo_data, "ModelName");
+    description = GET_CHAR(deviceInfo_data, "Description");
+    version = GET_CHAR(deviceInfo_data, "SoftwareVersion");
 
     // Set parameter values
     amxc_var_init(&hgw_params);
@@ -361,11 +361,11 @@ bool gmap_self_update_hgw(const char* hgw_name) {
     }
 
 exit:
-    amxc_var_clean(sysboard_release);
-    amxc_var_clean(sysboard);
+    amxc_var_clean(deviceInfo_data);
+    amxc_var_clean(deviceInfo);
     amxc_var_clean(&hgw_params);
 
-    amxc_var_delete(&sysboard);
+    amxc_var_delete(&deviceInfo);
     SAH_TRACEZ_OUT(ME);
     return success;
 }

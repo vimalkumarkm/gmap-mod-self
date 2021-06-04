@@ -92,9 +92,9 @@ amxc_var_t* gmap_self_call_network_device_status(void) {
     return data;
 }
 
-amxc_var_t* gmap_self_call_system_board(void) {
+amxc_var_t* gmap_self_call_deviceinfo_get(void) {
     SAH_TRACEZ_IN(ME);
-    amxc_var_t* data = gmap_self_call("system", "board");
+    amxc_var_t* data = gmap_self_call("DeviceInfo", "_get");
     SAH_TRACEZ_OUT(ME);
     return data;
 }
