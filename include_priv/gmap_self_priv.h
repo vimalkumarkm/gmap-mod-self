@@ -100,7 +100,7 @@ bool GMAP_SELF_PRIVATE gmap_self_update_wired_device(const char* dev_name, amxc_
 // bus calls to other components
 amxc_var_t* gmap_self_read_json_from_file(const char* fname);
 amxc_var_t* gmap_self_call_network_device_status(void);
-amxc_var_t* gmap_self_call_system_board(void);
+amxc_var_t* gmap_self_call_deviceinfo_get(void);
 
 amxo_parser_t* gmap_self_get_parser(void);
 amxb_bus_ctx_t* gmap_self_get_ctx(void);
