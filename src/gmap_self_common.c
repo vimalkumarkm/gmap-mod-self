@@ -327,23 +327,23 @@ bool gmap_self_update_hgw(const char* hgw_name) {
     SAH_TRACEZ_IN(ME);
     bool success = true;
     const char* model = NULL;
-    amxc_var_t* deviceInfo_data = NULL;
+    amxc_var_t* deviceinfo_data = NULL;
     const char* description = NULL;
     const char* version = NULL;
     amxc_var_t hgw_params;
 
     // perform 'ubus call DeviceInfo get'
-    amxc_var_t* deviceInfo = gmap_self_call_deviceinfo_get();
-    if(!deviceInfo) {
+    amxc_var_t* deviceinfo = gmap_self_call_deviceinfo_get();
+    if(!deviceinfo) {
         SAH_TRACEZ_ERROR(ME, "no answer received on 'DeviceInfo _get' call");
         success = false;
         goto exit;
     }
 
-    deviceInfo_data = GET_ARG(deviceInfo, "DeviceInfo.");
-    model = GET_CHAR(deviceInfo_data, "ModelName");
-    description = GET_CHAR(deviceInfo_data, "Description");
-    version = GET_CHAR(deviceInfo_data, "SoftwareVersion");
+    deviceinfo_data = GET_ARG(deviceinfo, "DeviceInfo.");
+    model = GET_CHAR(deviceinfo_data, "ModelName");
+    description = GET_CHAR(deviceinfo_data, "Description");
+    version = GET_CHAR(deviceinfo_data, "SoftwareVersion");
 
     // Set parameter values
     amxc_var_init(&hgw_params);
@@ -361,11 +361,11 @@ bool gmap_self_update_hgw(const char* hgw_name) {
     }
 
 exit:
-    amxc_var_clean(deviceInfo_data);
-    amxc_var_clean(deviceInfo);
+    amxc_var_clean(deviceinfo_data);
+    amxc_var_clean(deviceinfo);
     amxc_var_clean(&hgw_params);
 
-    amxc_var_delete(&deviceInfo);
+    amxc_var_delete(&deviceinfo);
     SAH_TRACEZ_OUT(ME);
     return success;
 }
