@@ -84,7 +84,6 @@ int _dummy_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
 
 // change return value file
 #define NET_DEV_STATUS "network_device_status"
-#define SYSTEM_BOARD "system_board"
 
 void dummy_set_file(const char* function, const char* file);
 

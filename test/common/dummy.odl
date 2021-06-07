@@ -1,7 +1,7 @@
 %config {
     func-return = {
         network_device_status = "../common/data/network_devices.json",
-        system_board = "../common/data/system_board.json"
+        deviceinfo_get = "../common/data/deviceinfo.json"
     };
 }
 
@@ -12,7 +12,7 @@
         }
     }
 
-    object system {
-        htable board();
+    object DeviceInfo {
+        htable _get();
     }
 }

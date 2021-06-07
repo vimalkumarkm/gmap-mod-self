@@ -100,7 +100,7 @@ int test_setup(UNUSED void** state) {
     assert_int_equal(test_register_dummy_be(), 0);
 
     amxo_resolver_ftab_add(&parser, "status", AMXO_FUNC(dummy_function));
-    amxo_resolver_ftab_add(&parser, "board", AMXO_FUNC(dummy_function));
+    amxo_resolver_ftab_add(&parser, "_get", AMXO_FUNC(dummy_function));
 
     root_obj = amxd_dm_get_root(&dm);
     assert_non_null(root_obj);
