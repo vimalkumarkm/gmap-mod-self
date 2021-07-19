@@ -1,9 +1,7 @@
 %config {
     // Application name
-    // "name" not used, this odl will be started from gmap-server. And only the name of the main odl file is needed, other added names like this one will change the pid of the procces.
-    // use name_follower instead
-    // name = "gmap-mod-self";
-    name_follower = "gmap-mod-self";
+    // this odl will be started from gmap-server
+    name = "gmap-mod-self";
 
     // amxo parser config-options
     import-dbg = true;
@@ -18,15 +16,23 @@
     hgw-name = "HGW";
 
     import-dirs = [
-                ".",
-                "${prefix}${plugin-dir}/${name_follower}",
-                "${prefix}${plugin-dir}/modules",
-                "${prefix}/usr/lib/x86_64-linux-gnu/amx/${name_follower}",
-                "${prefix}/ust/lib/x86_64-linux-gnu/amx/modules"
+        ".",
+        "${prefix}${plugin-dir}/${name}",
+        "${prefix}${plugin-dir}/modules",
+        "${prefix}/usr/lib/x86_64-linux-gnu/amx/${name}",
+        "${prefix}/usr/lib/x86_64-linux-gnu/amx/modules",
+        "${prefix}${plugin-dir}/gmap-server/modules"
+    ];
+
+    include-dirs = [
+        ".",
+        "${prefix}${cfg-dir}/${name}",
+        "${prefix}${cfg-dir}/modules",
+        "${prefix}${cfg-dir}/gmap-server/modules"
     ];
 }
 
-import "${name_follower}.so" as "${name_follower}";
+import "${name}.so" as "${name}";
 #include "mod_sahtrace.odl";
 
 %define {
