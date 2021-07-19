@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.0.12 - 2021-07-19(14:45:51 +0000)
+
+### Fixes
+
+- [tr181 plugins][makefile] Dangerous clean target for all tr181 components
+- relative path in odl to .so file fails
+
 ## Release 0.0.9 - 2021-05-03(10:23:15 +0000)
 
 ### Fixes
