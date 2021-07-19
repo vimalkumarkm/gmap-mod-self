@@ -19,8 +19,8 @@
         ".",
         "${prefix}${plugin-dir}/${name}",
         "${prefix}${plugin-dir}/modules",
-        "${prefix}/usr/lib/x86_64-linux-gnu/amx/${name}",
-        "${prefix}/usr/lib/x86_64-linux-gnu/amx/modules",
+        "${prefix}/usr/local/lib/amx/${name}",
+        "${prefix}/usr/local/lib/amx/modules",        
         "${prefix}${plugin-dir}/gmap-server/modules"
     ];
 
