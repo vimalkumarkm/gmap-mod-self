@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.0.13 - 2021-09-29(15:30:33 +0000)
+
+### Fixes
+
+- [GMAP-MOD-SELF] wait for network.device on ubus
+
 ## Release v0.0.12 - 2021-07-19(14:45:51 +0000)
 
 ### Fixes

@@ -1,3 +1,9 @@
+gmap-mod-self (0.0.13) unstable; urgency=medium
+
+  * [GMAP-MOD-SELF] wait for network.device on ubus
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 29 Sep 2021 15:30:33 +0000
+
 gmap-mod-self (0.0.12) unstable; urgency=medium
 
   * [tr181 plugins][makefile] Dangerous clean target for all tr181 components
