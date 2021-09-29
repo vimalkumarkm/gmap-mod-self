@@ -35,6 +35,8 @@
 import "${name}.so" as "${name}";
 #include "mod_sahtrace.odl";
 
+requires "network.device."
+
 %define {
     entry-point gmap-mod-self.gmap_self_main_sop;
 }
