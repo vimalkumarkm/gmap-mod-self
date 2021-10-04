@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.0.14 - 2021-10-04(10:43:21 +0000)
+
+### Fixes
+
+- [GMAP-MOD-SELF] add ; in odl
+
 ## Release v0.0.13 - 2021-09-29(15:30:33 +0000)
 
 ### Fixes
