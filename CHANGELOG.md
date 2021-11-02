@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.0.15 - 2021-11-02(12:16:28 +0000)
+
+### Changes
+
+- remove symlink to init script
+
 ## Release v0.0.14 - 2021-10-04(10:43:21 +0000)
 
 ### Fixes

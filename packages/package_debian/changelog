@@ -1,3 +1,9 @@
+gmap-mod-self (0.0.15) unstable; urgency=medium
+
+  * remove symlink to init script
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 02 Nov 2021 12:16:28 +0000
+
 gmap-mod-self (0.0.14) unstable; urgency=medium
 
   * [GMAP-MOD-SELF] add ; in odl
