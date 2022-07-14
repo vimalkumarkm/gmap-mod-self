@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.0.17 - 2022-07-14(09:06:45 +0000)
+
+### Other
+
+- Switch to using netmodel and amxs
+
 ## Release v0.0.16 - 2022-05-19(12:54:23 +0000)
 
 ### Fixes

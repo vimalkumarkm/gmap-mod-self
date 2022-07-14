@@ -1,3 +1,9 @@
+gmap-mod-self (0.0.17) unstable; urgency=medium
+
+  * Switch to using netmodel and amxs
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 14 Jul 2022 09:06:45 +0000
+
 gmap-mod-self (0.0.16) unstable; urgency=medium
 
   * [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when memory leaks are detected
