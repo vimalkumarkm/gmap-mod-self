@@ -1,0 +1,105 @@
+%populate {
+    object NetModel.Intf {
+    
+        instance add("ip-loopback") {
+            object LLIntf {
+                instance add(){
+                    parameter Name="ethLink-link_lo";
+                }
+            }
+        }
+        
+        instance add("ethLink-link_lo") {
+            object ULIntf {
+                instance add(){
+                    parameter Name="ip-loopback";
+                }
+            }
+        }
+
+        instance add("lan") {
+            object LLIntf {
+                instance add(){
+                    parameter Name="ip-lan";
+                }
+            }
+        }
+        instance add("ip-lan") {
+            object ULIntf {
+                instance add(){
+                    parameter Name="lan";
+                }
+            }
+            object LLIntf {
+                instance add(){
+                    parameter Name="ethLink-bridge_lan";
+                }
+            }
+        }
+        instance add("ethLink-bridge_lan") {
+            parameter Name="br-lan";
+            parameter MACAddress="12:34:56:ab:cd:ef";
+            parameter Flags="eth_link up enabled";
+            parameter InterfaceAlias="bridge_lan";
+            object ULIntf {
+                instance add(){
+                    parameter Name="ip-lan";
+                }
+            }
+            object LLIntf {
+                instance add(){
+                    parameter Name="bridge-lan_bridge";
+                }
+            }
+        }
+        instance add("bridge-lan_bridge") {
+            parameter Name="br-lan";
+            parameter Flags="bridgeport up enabled bridge netdev netdev-bound netdev-up";
+            parameter InterfaceAlias="lan_bridge";
+            parameter Status=true;
+            parameter NetDevIndex=18;
+            parameter NetDevName="br-lan";
+            object ULIntf {
+                instance add(){
+                    parameter Name="ethLink-bridge_lan";
+                }
+            }
+            object LLIntf {
+                instance add(){
+                    parameter Name="bridge-eth_port0";
+                }
+            }
+        }
+        instance add("bridge-eth_port0") {
+            parameter Name="eth1";
+            parameter Flags="bridgeport up enabled inbridge";
+            object ULIntf {
+                instance add(){
+                    parameter Name="bridge-lan_bridge";
+                }
+            }
+            object LLIntf {
+                instance add(){
+                    parameter Name="ethIntf-ETH1";
+                }
+            }
+        }
+        instance add("ethIntf-ETH1") {
+            /* note: "Name" is not unique. "Alias" is. */
+            parameter Name="eth1";
+            parameter Flags="eth_intf netdev up enabled netdev-bound netdev-up";
+            parameter InterfaceAlias="eth_port0";
+            parameter Status=true;
+            parameter CurrentBitRate=1000;
+            parameter MaxBitRateEnabled=2500;
+            
+            parameter NetDevIndex=11;
+            parameter NetDevName="eth1";
+            object ULIntf {
+                instance add(){
+                    parameter Name="bridge-eth_port0";
+                }
+            }
+        }
+    }
+}

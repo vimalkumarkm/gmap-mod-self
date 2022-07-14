@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2022 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -57,59 +59,13 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#if !defined(__GMAP_SELF_PRIV_H__)
-#define __GMAP_SELF_PRIV_H__
 
-#ifdef __cplusplus
-extern "C" {
+#ifndef __TEST_BRIDGE_H__
+#define __TEST_BRIDGE_H__
+
+void test_gmap_self_bridge_new__normal_case(void** state);
+void test_gmap_self_bridge_new__device_creation_failure(void** state);
+void test_gmap_self_bridge_new__mac_is_late(void** state);
+void test_gmap_self_bridge__mac_changes(void** state);
+
 #endif
-
-#include <stdio.h>
-#include <fcntl.h>
-#include <errno.h>
-#include <string.h>
-
-#include <yajl/yajl_gen.h>
-
-#include <amxc/amxc.h>
-#include <amxp/amxp.h>
-#include <amxj/amxj_variant.h>
-
-#include <amxd/amxd_types.h>
-#include <amxo/amxo.h>
-
-#include <amxb/amxb.h>
-
-#include <gmap/gmap.h>
-#include <gmap/gmap_devices_flags.h>
-
-#define GMAP_SELF_UNUSED __attribute__((unused))
-#define GMAP_SELF_PRIVATE __attribute__ ((visibility("hidden")))
-
-int _gmap_self_main_sop(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
-
-// gmap-self private functions
-bool GMAP_SELF_PRIVATE gmap_self_create_hgw(const char* hgw_name);
-bool GMAP_SELF_PRIVATE gmap_self_create_devices(void);
-bool GMAP_SELF_PRIVATE gmap_self_link_devices(const char* hgw_name);
-bool GMAP_SELF_PRIVATE gmap_self_update_hgw(const char* hgw_name);
-bool GMAP_SELF_PRIVATE gmap_self_update_bridge(const char* dev_name, amxc_var_t* dev_value);
-bool GMAP_SELF_PRIVATE gmap_self_update_wless_device(const char* dev_name, amxc_var_t* dev_value);
-bool GMAP_SELF_PRIVATE gmap_self_update_wired_device(const char* dev_name, amxc_var_t* dev_value);
-
-// bus calls to other components
-amxc_var_t* gmap_self_read_json_from_file(const char* fname);
-amxc_var_t* gmap_self_call_network_device_status(void);
-amxc_var_t* gmap_self_call_deviceinfo_get(void);
-
-amxo_parser_t* gmap_self_get_parser(void);
-amxb_bus_ctx_t* gmap_self_get_ctx(void);
-amxc_var_t* gmap_self_get_config(void);
-
-#define when_failed(x, l, c) if((x) != 0) { c; goto l; }
-
-#ifdef __cplusplus
-}
-#endif
-
-#endif // __GMAP_SELF_PRIV_H__

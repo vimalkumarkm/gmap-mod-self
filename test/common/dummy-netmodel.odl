@@ -1,0 +1,37 @@
+%define {
+    object NetModel {
+        object Intf[] {
+            %unique %key string Alias;
+            string InterfacePath;
+            string Name;
+            string InterfaceAlias;
+            
+            bool Status;
+            string Status_ext;
+            bool Enable;
+            
+            string Flags;
+
+            void setFlag(%in %mandatory ssv_string flag,
+                         %in string condition ="",
+                         %in string traverse = "this");
+
+            void clearFlag(%in %mandatory ssv_string flag,
+                           %in string condition = "",
+                           %in string traverse = "this");
+            object LLIntf[] {
+                %read-only string Name;
+            }
+            object ULIntf[] {
+                %read-only string Name;
+            }
+            
+            /* normally behind MIBs */
+            string MACAddress;
+            int32 CurrentBitRate;
+            int32 MaxBitRateEnabled;
+            string NetDevName;
+            int32 NetDevIndex;
+        }
+    }
+}

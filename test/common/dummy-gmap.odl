@@ -1,0 +1,30 @@
+%define {
+    object Devices {
+        object Device[] {
+            %unique %key string Alias;
+        
+            /* for bridges: */
+            string PhysAddress;
+            
+            /* for selfdev: */
+            read-only string Manufacturer;
+            read-only string ModelName;
+            read-only string Description;
+            read-only string SerialNumber;
+            read-only string ProductClass;
+            read-only string HardwareVersion;
+            read-only string SoftwareVersion;
+            read-only string BootLoaderVersion;
+            read-only string FirewallLevel;
+            
+            /* for eth ports */
+            read-only uint32 CurrentBitRate;
+            read-only uint32 MaxBitRateSupported;
+            
+            /* bridges and ethernet ports: */
+            read-only string NetDevName;
+            read-only uint32 NetDevIndex;
+        }
+    }
+}
+

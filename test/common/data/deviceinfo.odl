@@ -1,0 +1,11 @@
+%populate {
+    object DeviceInfo {
+        parameter SoftwareVersion = "SNAPSHOT v0.3";
+        parameter Description = "Fancy System SNAPSHOT r0-123456abcdef";
+        parameter ModelName = "Manu Model B rev 3.1";
+        parameter Manufacturer = "Good Manufacturing Inc.";
+        parameter SerialNumber = "SN001234567899";
+        parameter HardwareVersion = "goodmanu/gm12345";
+        parameter ProductClass = "goodm-v123";
+    }
+}

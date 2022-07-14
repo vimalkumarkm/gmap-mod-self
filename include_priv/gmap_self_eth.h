@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2022 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -57,44 +59,54 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#include <stdio.h>
-#include <debug/sahtrace.h>
+#if !defined(__GMAP_SELF_ETH_H__)
+#define __GMAP_SELF_ETH_H__
+#ifdef __cplusplus
+extern "C" {
+#endif
 
-#include "gmap_self_priv.h"
 
-#define ME "gmap-self-calls"
+/**
+ * @file ethernet port creation in gmap and syncing its fields.
+ *
+ * In gmap's topology, an ethernet port is considered a device in the topology.
+ * This file is responsible for creating such devices in the topology.
+ */
 
-static amxc_var_t* gmap_self_call(const char* object, const char* method) {
-    amxc_var_t methodrv;
-    amxc_var_t args;
-    amxc_var_t* data = NULL;
+#include "gmap_self_types.h"
+#include <netmodel/common_api.h>
+#include <amxc/amxc.h>
+#include <stdbool.h>
+#include <amxc/amxc_macros.h>
+#include <amxs/amxs.h>
 
-    amxc_var_init(&methodrv);
-    amxc_var_init(&args);
 
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    int retval = amxb_call(gmap_self_get_ctx(), object, method, &args, &methodrv, 3);
-    when_failed(retval, exit, SAH_TRACEZ_ERROR(ME, "amxb_call failed; retval = %d", retval); );
+struct gmap_self_eth {
+    amxc_htable_it_t it;
+    /** PRIVATE */
+    amxs_sync_ctx_t* sync_ctx;
+    /** PRIVATE. Note: referenced to by `query_mac_sync`. */
+    char* name;
+    /** PRIVATE. Bridge this eth is linked to (used to avoid spamming gmap with setLink() calls) */
+    gmap_self_bridge_t* bridge;
+    /** PRIVATE */
+    netmodel_query_t* query_mac_sync;
+};
 
-    data = GETI_ARG(&methodrv, 0);
-    amxc_var_take_it(data);
+bool PRIVATE gmap_self_eth_new(gmap_self_eth_t** eth, gmap_self_bridge_t* bridge, const char* name);
+void PRIVATE gmap_self_eth_delete(gmap_self_eth_t** eth);
 
-exit:
-    amxc_var_clean(&methodrv);
-    amxc_var_clean(&args);
-    return data;
+/**
+ * Implements @amxc_htable_it_delete_t for @gmap_self_eth_delete
+ */
+void PRIVATE gmap_self_eth_delete_it(const char* key UNUSED, amxc_htable_it_t* it);
+
+const char* PRIVATE gmap_self_eth_name(gmap_self_eth_t* eth);
+gmap_self_bridge_t* PRIVATE gmap_self_eth_bridge(gmap_self_eth_t* eth);
+/** Replace old eth-bridge link. `bridge` can be NULL to unlink / make orphan */
+void PRIVATE gmap_self_eth_set_bridge(gmap_self_eth_t* eth, gmap_self_bridge_t* bridge);
+
+#ifdef __cplusplus
 }
-
-amxc_var_t* gmap_self_call_network_device_status(void) {
-    SAH_TRACEZ_IN(ME);
-    amxc_var_t* data = gmap_self_call("network.device", "status");
-    SAH_TRACEZ_OUT(ME);
-    return data;
-}
-
-amxc_var_t* gmap_self_call_deviceinfo_get(void) {
-    SAH_TRACEZ_IN(ME);
-    amxc_var_t* data = gmap_self_call("DeviceInfo", "_get");
-    SAH_TRACEZ_OUT(ME);
-    return data;
-}
+#endif
+#endif

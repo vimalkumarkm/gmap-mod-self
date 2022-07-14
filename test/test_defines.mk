@@ -10,7 +10,10 @@ SOURCES = $(wildcard $(SRCDIR)/*.c)
 SOURCES += $(wildcard $(MOCK_SRCDIR)/*.c)
 
 CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
-          --std=gnu99 -g3 -Wmissing-declarations \
+          --std=gnu11 -g3 -Wmissing-declarations \
+          -Wshadow \
+          -Wwrite-strings -Wredundant-decls \
+          -Wno-format-nonliteral \
 		  $(addprefix -I ,$(INCDIR)) -I$(OBJDIR)/.. \
 		  -fkeep-inline-functions -fkeep-static-functions \
 		  -Wno-format-nonliteral \
@@ -18,16 +21,29 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 
 LDFLAGS += -fkeep-inline-functions -fkeep-static-functions \
 		   $(shell pkg-config --libs cmocka) \
-		   -lamxc -lamxj -lamxp -lamxd -lamxo -lamxb \
-		   -lgmap-client -lsahtrace \
+		   -lamxc -lamxj -lamxp -lamxd -lamxo -lamxb -lamxs \
+		   -lgmap-client -lsahtrace -lnetmodel \
 		   -ldl -lpthread
 
 WRAP_FUNC=-Wl,--wrap=
 
-MOCK_WRAP = gmap_devices_setLink \
-            gmap_devices_createDevice \
-            gmap_device_get \
-            gmap_device_set \
-			amxb_be_who_has
+MOCK_WRAP += gmap_devices_setLink \
+             gmap_devices_link \
+             gmap_devices_unlink \
+             gmap_devices_createDevice \
+             gmap_device_get \
+             gmap_device_set \
+             gmap_device_setActive \
+             gmap_client_init \
+             gmap_get_bus_ctx \
+             amxb_be_who_has \
+             netmodel_getParameters \
+             netmodel_luckyIntf \
+             netmodel_getIntfs \
+             netmodel_openQuery_getIntfs \
+             netmodel_openQuery_getParameters \
+             netmodel_closeQuery \
+             netmodel_get_amxb_bus \
+             netmodel_initialize \
 
 LDFLAGS += -g $(addprefix $(WRAP_FUNC),$(MOCK_WRAP))

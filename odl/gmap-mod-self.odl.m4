@@ -13,7 +13,13 @@
     };
     trace-zones =  [ "gmap-self", "gmap-self-calls", "gmap-self-main" ];
 
-    hgw-name = "HGW";
+    %global gmap-mod-self_selfdev-name = "self";
+
+m4_ifelse(CONFIG_SAH_SERVICES_GMAP_SELF_DEVTYPE_WIFIREPEATER,y,`
+    %global gmap-mod-self_devtype = "wifirepeater";
+',`
+    %global gmap-mod-self_devtype = "hgw";
+')
 
     import-dirs = [
         ".",
@@ -35,8 +41,8 @@
 import "${name}.so" as "${name}";
 #include "mod_sahtrace.odl";
 
-requires "network.device.";
+requires "NetModel.Intf.ip-loopback.";
 
 %define {
-    entry-point gmap-mod-self.gmap_self_main_sop;
+    entry-point gmap-mod-self.gmap_self_main;
 }

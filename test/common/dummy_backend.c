@@ -59,7 +59,8 @@
 ****************************************************************************/
 #include <stdlib.h>
 
-#include "mock.h"
+#include "dummy_backend.h"
+#include <amxc/amxc_macros.h>
 
 typedef struct _dummy_ctx {
     int fd;

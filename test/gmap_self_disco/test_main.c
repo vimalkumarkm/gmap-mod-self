@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2020 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2022 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -58,43 +60,25 @@
 **
 ****************************************************************************/
 
-#ifndef __COMMON_MOCK_H__
-#define __COMMON_MOCK_H__
+#include <stdlib.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <cmocka.h>
 
-#define UNUSED __attribute__((unused))
+#include "../common/test-setup.h"
+#include "test_disco.h"
 
-#include <amxc/amxc.h>
-#include <amxp/amxp.h>
-#include <amxd/amxd_dm.h>
-#include <amxo/amxo.h>
-#include <amxb/amxb_register.h>
-#include <amxb/amxb_be.h>
-
-// dummy backend functions
-int test_register_dummy_be(void);
-int test_unregister_dummy_be(void);
-void connection_read(UNUSED int fd, UNUSED void* priv);
-
-// dummy data model implementation functions
-amxd_status_t dummy_function(amxd_object_t* object,
-                             amxd_function_t* func,
-                             amxc_var_t* args,
-                             amxc_var_t* ret);
-int _dummy_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
-
-// change return value file
-#define NET_DEV_STATUS "network_device_status"
-
-void dummy_set_file(const char* function, const char* file);
-
-// gmap client lib mocks
-bool __wrap_gmap_devices_createDevice(const char* key,
-                                      const char* discovery_source,
-                                      const char* tags,
-                                      bool persistent,
-                                      const char* default_name);
-amxc_var_t* __wrap_gmap_device_get(const char* key, uint32_t flags);
-bool __wrap_gmap_devices_setLink(const char* upper, const char* lower, const char* type);
-bool __wrap_gmap_device_set(const char* key, amxc_var_t* values);
-
-#endif // __COMMON_MOCK_H__
+int main(void) {
+    const struct CMUnitTest tests[] = {
+        cmocka_unit_test_setup_teardown(test_gmap_self_disco_appear_bridge, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_disco_bridge_from_start, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_disco_appear_bridge_fail_create, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_disco_disappear_bridge, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_disco_appear_eth, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_disco_eth_from_start, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_disco_move_eth_first_remove_received, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_disco_move_eth_first_add_received, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_disco_remove_eth, test_setup, test_teardown),
+    };
+    return cmocka_run_group_tests(tests, NULL, NULL);
+}

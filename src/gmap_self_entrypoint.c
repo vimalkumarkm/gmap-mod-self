@@ -58,140 +58,82 @@
 **
 ****************************************************************************/
 
-#define SAHTRACES_LEVEL 500
 
-#include <stdio.h>
+#include "gmap_self_entrypoint.h"
+#include "gmap_self_selfdev.h"
+#include "gmap_self.h"
+#include <amxb/amxb.h>
+#include <gmap/gmap.h>
 #include <debug/sahtrace.h>
+#include <netmodel/client.h>
+#include <debug/sahtrace_macros.h>
 
-#include "gmap_self_priv.h"
+#define ME "entryp"
 
-#define ME "gmap-self-main"
-typedef struct _gmap_self {
-    amxo_parser_t* parser;          // the odl parser
-    amxb_bus_ctx_t* ctx;            // bus context
-    const char* hgw_name;           // the hgw name
-} gmap_self_t;
+static gmap_self_t* s_gmap_self = NULL;
 
-static gmap_self_t gmap_self;
-
-static void gmap_self_on_delete_fd(GMAP_SELF_UNUSED const char* const sig_name,
-                                   const amxc_var_t* const data,
-                                   GMAP_SELF_UNUSED void* const priv) {
-    int fd = -1;
-    if(amxc_var_type_of(data) != AMXC_VAR_ID_FD) {
-        goto leave;
+/** Return "gmap-mod-self_selfdev-name" configuration field contents, or "self" if missing. */
+static const char* s_selfdev_name(amxo_parser_t* parser) {
+    const char* selfdev_name = amxc_var_constcast(cstring_t, amxo_parser_get_config(parser, "gmap-mod-self_selfdev-name"));
+    if((selfdev_name == NULL) || (selfdev_name[0] == '\0')) {
+        selfdev_name = "self";
     }
-
-    fd = amxc_var_dyncast(fd_t, data);
-    if(fd != amxb_get_fd(gmap_self.ctx)) {
-        goto leave;
-    }
-
-    SAH_TRACEZ_WARNING(ME, "Current active connection is closed");
-    gmap_self.ctx = amxb_be_who_has("Devices.Device");
-    gmap_client_init(gmap_self.ctx); // reset gmap client connection
-    if(gmap_self.ctx == NULL) {
-        SAH_TRACEZ_ERROR(ME, "No connection can provide 'Devices.Device'");
-
-    } else {
-        amxo_connection_t* con = amxo_connection_get(gmap_self.parser,
-                                                     amxb_get_fd(gmap_self.ctx));
-        (void) con; // to avoid warning when SAH_TRACE macros are disabled
-        SAH_TRACEZ_INFO(ME, "Switched to connection uri = %s", con->uri);
-    }
-
-leave:
-    return;
+    return selfdev_name;
 }
 
-static int gmap_self_init(GMAP_SELF_UNUSED amxd_dm_t* dm,
-                          amxo_parser_t* parser) {
-    SAH_TRACEZ_IN(ME);
-    bool success = true;
-    int retval = 0;
-    amxc_var_t* config = &parser->config;
-    amxo_connection_t* con = NULL;
-    (void) con; // to avoid warning when SAH_TRACE macros are disabled
+static int s_cleanup(void) {
+    gmap_self_delete(&s_gmap_self);
+    netmodel_cleanup();
+    return 0;
+}
 
-    gmap_self.parser = parser;
-
-    // if hgw-name is not set in gmap-self.odl, use HGW as name
-    gmap_self.hgw_name = GETP_CHAR(config, "hgw-name");
-    if(gmap_self.hgw_name == NULL) {
-        gmap_self.hgw_name = "HGW";
+static int s_init(UNUSED amxd_dm_t* dm,
+                  amxo_parser_t* parser) {
+    bool success = false;
+    int retval = -1;
+    amxb_bus_ctx_t* ctx = NULL;
+    gmap_self_selfdev_devtype_e devtype = GMAP_SELF_SELFDEV_DEVTYPE_INVALID;
+    if(s_gmap_self != NULL) {
+        SAH_TRACEZ_ERROR(ME, "Double init");
+        return -1; // don't do any cleanup on double init
     }
 
-    // reuse bus context of 'parser'
-    // Why is this ok?
-    //    -> amxrt will never close the connection by itself, it guarantees
-    //       that the connection is valid during the lifetime of the application
-    //       unless the application closes it (this code)
-    //
-    // However it is possible that the remote side closes the connection, in
-    // that case amxrt will make sure that a "connection-deleted" signal is
-    // send, which can be handled in this application.
-    //
-    // if needed you can add an slot (= ambiorix signal callback) that handles
-    // the ambiorix signal
-    amxp_slot_connect(NULL, "connection-deleted", NULL, gmap_self_on_delete_fd, NULL);
+    // Init gmap:
+    ctx = amxb_be_who_has("Devices.Device");
+    when_null_trace(ctx, error, ERROR, "gMap data model not found 'Devices.Device', is gmap-server running?");
+    gmap_client_init(ctx);
 
-    gmap_self.ctx = amxb_be_who_has("Devices.Device");
-    if(gmap_self.ctx == NULL) {
-        SAH_TRACEZ_ERROR(ME, "gMap data model not found 'Devices.Device'");
-        SAH_TRACEZ_ERROR(ME, "is gmap-server running?");
-        retval = -1;
-        goto leave;
-    }
+    // Init netmodel:
+    success = netmodel_initialize();
+    when_false_trace(success, error, ERROR, "Could not initialize lib_netmodel");
 
-    con = amxo_connection_get(parser, amxb_get_fd(gmap_self.ctx));
-    SAH_TRACEZ_INFO(ME, "Connection uri = %s", con->uri);
+    // Init and start gmap_self:
+    devtype = gmap_self_selfdev_devtype_of_string(amxc_var_constcast(cstring_t, amxo_parser_get_config(parser, "gmap-mod-self_devtype")));
+    when_false_trace(devtype != GMAP_SELF_SELFDEV_DEVTYPE_INVALID, error, ERROR, "Cannot get devtype");
+    success = gmap_self_new(&s_gmap_self, s_selfdev_name(parser), devtype);
+    when_false_trace(success, error, ERROR, "Error creating/starting gmap_self");
 
-    gmap_client_init(gmap_self.ctx);
-
-    success = gmap_self_create_hgw(gmap_self.hgw_name) &&
-        gmap_self_create_devices() &&
-        gmap_self_link_devices(gmap_self.hgw_name);
-
-    if(success == false) {
-        SAH_TRACEZ_ERROR(ME, "Could not initialize gMap-self");
-        retval = -1;
-    }
-
+    retval = 0;
+    goto leave;
+error:
+    s_cleanup();
 leave:
-    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
-static void gmap_self_cleanup(void) {
-    SAH_TRACEZ_IN(ME);
-    SAH_TRACEZ_OUT(ME);
-}
 
-amxo_parser_t* gmap_self_get_parser(void) {
-    return gmap_self.parser;
-}
+int _gmap_self_main(int reason,
+                    amxd_dm_t* dm,
+                    amxo_parser_t* parser) {
 
-amxc_var_t* gmap_self_get_config(void) {
-    return &(gmap_self.parser->config);
-}
-
-amxb_bus_ctx_t* gmap_self_get_ctx(void) {
-    return gmap_self.ctx;
-}
-
-int _gmap_self_main_sop(int reason,
-                        amxd_dm_t* dm,
-                        amxo_parser_t* parser) {
     int retval = 0;
     switch(reason) {
-    case 0: // AMXO_START
-        retval = gmap_self_init(dm, parser);
+    case AMXO_START:
+        retval = s_init(dm, parser);
         break;
-
-    case 1: // AMXO_STOP
-        gmap_self_cleanup();
+    case AMXO_STOP:
+        retval = s_cleanup();
         break;
-
     default:
         // not handled reason - should not fail
         break;
@@ -199,6 +141,4 @@ int _gmap_self_main_sop(int reason,
 
     return retval;
 }
-
-
 

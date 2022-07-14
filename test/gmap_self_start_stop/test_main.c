@@ -64,17 +64,16 @@
 #include <cmocka.h>
 
 #include "test_start_stop.h"
+#include "../common/test-setup.h"
 
 int main(void) {
     const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_can_start_plugin),
-        cmocka_unit_test(test_can_stop_plugin),
-        cmocka_unit_test(test_start_fails_when_create_device_fails),
-        cmocka_unit_test(test_hgw_name_is_taken_from_config_option),
-        cmocka_unit_test(test_entry_point_ignores_unhandled_reasons),
-        cmocka_unit_test(test_can_switch_to_other_connection_when_active_is_closed),
-        // the next test must be the last test - all dummy connections closed
-        cmocka_unit_test(test_fails_to_start_when_no_devices_object_found),
+        cmocka_unit_test_setup_teardown(test_can_start_and_stop_plugin, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_start_fails_when_create_device_fails, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_selfdev_name_is_taken_from_config_option, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_selfdev_devtype_is_taken_from_config_option, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_entry_point_ignores_unhandled_reasons, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_fails_to_start_when_no_devices_object_found, test_setup, test_teardown),
     };
-    return cmocka_run_group_tests(tests, test_setup, test_teardown);
+    return cmocka_run_group_tests(tests, NULL, NULL);
 }

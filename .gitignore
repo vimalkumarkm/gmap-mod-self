@@ -3,3 +3,5 @@
 .idea/*
 .local/*
 **/*.uncrustify
+/odl/gmap-mod-self.odl
+

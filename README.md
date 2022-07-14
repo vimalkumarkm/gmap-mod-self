@@ -4,7 +4,14 @@
 
 ## Introduction
 
+The gmap datamodel provides topology information about devices on a network.
 The box device itself and its network interfaces are key part of the gmap datamodel. They are managed by the gmap-mod-self module.
+
+gmap-mod-self manages information about:
+- the box device itself, i.e. the home gateway itself or the repeater itself. For home gateways this is by default `Devices.Device.HGW`. This is the root of topology.
+- the bridges of the home gateway or repeater, for example `Devices.Device.br-lan` and `Devices.Device.br-guest`.
+- the wired interfaces of the home gateway or repeater, i.e. the ethernet ports, for example `Devices.Device.eth0` and `Devices.Device.eth1`.
+- the wireless interfaces of the home gateway or repeater
 
 ## Building, installing and testing
 
@@ -87,14 +94,16 @@ You could install all tools needed for testing and developing on your local mach
 
 1. Install dependencies
 
-    Although the container will contain all tools needed for building, it does not contain the libraries needed for building `gmap-mod-self`. To be able to build `gmap-mod-self` you need `libamxc`, `libamxj`, `libamxd`, `libamxp`, `libamxb`, `libamxo`, `libgmap-client` and `libsahtrace`. These libraries can be installed in the container.
+    Although the container will contain all tools needed for building, it does not contain the libraries needed for building `gmap-mod-self`. To be able to build `gmap-mod-self` you need `libamxc`, `libamxj`, `libamxd`, `libamxp`, `libamxb`, `libamxo`, `libamxs`, `libgmap-client`, `libnetmodel` and `libsahtrace`. These libraries can be installed in the container.
 
     ```bash
     sudo apt update
     sudo apt install libamxj
     sudo apt install libamxb
     sudo apt install libamxo
+    sudo apt install libamxs
     sudo apt install libgmap-client
+    sudo apt install libnetmodel
     sudo apt install sah-lib-sahtrace-dev
     ```
 
@@ -155,15 +164,15 @@ No extra components are needed for testing `gmap-mod-self`.
 You can run the tests by executing the following command.
 
 ```bash
-cd ~/amx/gmap/applications/tests
+cd ~/amx/gmap/applications/gmap-mod-self/test
 make
 ```
 
 Or this command if you also want the coverage tests to run:
 
 ```bash
-cd ~/amx/gmap/applications/tests
-make run coverage
+cd ~/amx/gmap/applications/gmap-mod-self/test
+make run && make coverage
 ```
 
 #### Coverage reports

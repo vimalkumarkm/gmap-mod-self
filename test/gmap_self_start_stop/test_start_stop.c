@@ -63,165 +63,118 @@
 #include <stdarg.h>
 #include <cmocka.h>
 
-#include "../common/mock.h"
+#include "gmap_self_entrypoint.h"
+#include "../common/dummy.h"
 
-#include "gmap_self_priv.h"
+#include "../common/mock_netmodel.h"
+#include "../common/mock_gmap.h"
+
+#include <netmodel/client.h>
+
+#include "../common/test-setup.h"
 #include "test_start_stop.h"
+#include <amxc/amxc_macros.h>
 
-static amxd_dm_t dm;
-static amxo_parser_t parser;
-static amxb_bus_ctx_t* bus_ctx = NULL;
-static amxb_bus_ctx_t* alternative_bus_ctx = NULL;
+void test_can_start_and_stop_plugin(UNUSED void** state) {
+    int ret = -1;
+    mock_netmodel_query_t netmodel_query = {0};
+    amxc_var_add_key(cstring_t, &test_setup_parser()->config, "gmap-mod-self_devtype", "hgw");
 
-#define DUMMY_TEST_ODL "../common/dummy.odl"
+    // EXPECT gmap to be initialized
+    expect_string(__wrap_gmap_client_init, bus_ctx, test_setup_bus_ctx());
 
-amxb_bus_ctx_t* __wrap_amxb_be_who_has(UNUSED const char* object_path);
+    // EXPECT netmodel to be initialized
+    will_return(__wrap_netmodel_initialize, true);
 
-static void handle_events(void) {
-    printf("Handling events ");
-    while(amxp_signal_read() == 0) {
-        printf(".");
-    }
-    printf("\n");
-}
+    // EXPECTED selfdev device to be created
+    mock_gmap_expect_createDevice("self", "gmap-self", "self physical hgw", true, NULL, true);
+    mock_gmap_expect_setActive("self", true, true);
+    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &netmodel_query);
 
-amxb_bus_ctx_t* __wrap_amxb_be_who_has(UNUSED const char* object_path) {
-    mock();
-    return bus_ctx == NULL ? alternative_bus_ctx : bus_ctx;
-}
+    // WHEN starting the plugin
+    ret = _gmap_self_main(AMXO_START, test_setup_dm(), test_setup_parser());
 
-int test_setup(UNUSED void** state) {
-    amxd_object_t* root_obj = NULL;
-    int retval = 0;
+    // THEN starting was successfully
+    assert_int_equal(0, ret);
 
-    assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
-    assert_int_equal(amxo_parser_init(&parser), 0);
+    // WHEN stopping the plugin
+    ret = _gmap_self_main(AMXO_STOP, test_setup_dm(), test_setup_parser());
 
-    assert_int_equal(test_register_dummy_be(), 0);
-
-    amxo_resolver_ftab_add(&parser, "status", AMXO_FUNC(dummy_function));
-    amxo_resolver_ftab_add(&parser, "_get", AMXO_FUNC(dummy_function));
-
-    root_obj = amxd_dm_get_root(&dm);
-    assert_non_null(root_obj);
-
-    retval = amxo_parser_parse_file(&parser, DUMMY_TEST_ODL, root_obj);
-    printf("PARSER MESSAGE = %s\n", amxc_string_get(&parser.msg, 0));
-    assert_int_equal(retval, 0);
-
-    amxp_sigmngr_add_signal(NULL, "connection-added");
-    amxp_sigmngr_add_signal(NULL, "listen-added");
-    amxp_sigmngr_add_signal(NULL, "connection-deleted");
-
-    // Create dummy/fake bus connections
-    assert_int_equal(amxb_connect(&bus_ctx, "dummy:/tmp/dummy.sock"), 0);
-    amxo_connection_add(&parser, amxb_get_fd(bus_ctx), connection_read, "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx);
-    assert_int_equal(amxb_connect(&alternative_bus_ctx, "dummy:/tmp/dummy.sock"), 0);
-    amxo_connection_add(&parser, amxb_get_fd(alternative_bus_ctx), connection_read, "dummy:/tmp/other.sock", AMXO_BUS, alternative_bus_ctx);
-    // Register data model
-    amxb_register(bus_ctx, &dm);
-    amxb_register(alternative_bus_ctx, &dm);
-
-    _dummy_main(0, &dm, &parser);
-
-    handle_events();
-
-    return 0;
-}
-
-int test_teardown(UNUSED void** state) {
-    _dummy_main(1, &dm, &parser);
-
-    amxo_parser_clean(&parser);
-    amxd_dm_clean(&dm);
-
-    test_unregister_dummy_be();
-
-    return 0;
-}
-
-void test_can_start_plugin(UNUSED void** state) {
-    dummy_set_file(NET_DEV_STATUS, "../common/data/network_devices_empty.json");
-
-    expect_string(__wrap_gmap_devices_createDevice, key, "HGW");
-    expect_string(__wrap_gmap_devices_createDevice, discovery_source, "gmap-self");
-    expect_string(__wrap_gmap_devices_createDevice, tags, "self physical");
-    will_return(__wrap_gmap_devices_createDevice, true);
-    // check if amxb_who_has is called
-    will_return(__wrap_amxb_be_who_has, 0);
-
-    assert_int_equal(_gmap_self_main_sop(0, &dm, &parser), 0);
-
-    assert_non_null(gmap_self_get_parser());
-    assert_ptr_equal(gmap_self_get_parser(), &parser);
-
-    assert_non_null(gmap_self_get_config());
-    assert_ptr_equal(gmap_self_get_config(), &parser.config);
-
-    assert_non_null(gmap_self_get_ctx());
-    assert_ptr_equal(gmap_self_get_ctx(), bus_ctx);
-}
-
-void test_can_stop_plugin(UNUSED void** state) {
-    // check if amxb_who_has is called
-    assert_int_equal(_gmap_self_main_sop(1, &dm, &parser), 0);
+    // THEN stopping was successfully
+    assert_int_equal(0, ret);
 }
 
 void test_start_fails_when_create_device_fails(UNUSED void** state) {
-    dummy_set_file(NET_DEV_STATUS, "../common/data/network_devices_empty.json");
+    int ret = -1;
+    amxc_var_add_key(cstring_t, &test_setup_parser()->config, "gmap-mod-self_devtype", "hgw");
+    expect_string(__wrap_gmap_client_init, bus_ctx, test_setup_bus_ctx());
+    will_return(__wrap_netmodel_initialize, true);
 
-    expect_string(__wrap_gmap_devices_createDevice, key, "HGW");
-    expect_string(__wrap_gmap_devices_createDevice, discovery_source, "gmap-self");
-    expect_string(__wrap_gmap_devices_createDevice, tags, "self physical");
-    will_return(__wrap_gmap_devices_createDevice, false);
+    // EXPECT device creation to fail
+    mock_gmap_expect_createDevice("self", "gmap-self", "self physical hgw", true, NULL, false);
 
-    // check if amxb_who_has is called
-    will_return(__wrap_amxb_be_who_has, 0);
-    assert_int_not_equal(_gmap_self_main_sop(0, &dm, &parser), 0);
+    // WHEN starting
+    ret = _gmap_self_main(AMXO_START, test_setup_dm(), test_setup_parser());
+
+    // THEN starting failed
+    assert_int_not_equal(ret, 0);
 }
 
-void test_hgw_name_is_taken_from_config_option(UNUSED void** state) {
-    dummy_set_file(NET_DEV_STATUS, "../common/data/network_devices_empty.json");
-    amxc_var_add_key(cstring_t, &parser.config, "hgw-name", "TEST-HGW-NAME");
+void test_selfdev_name_is_taken_from_config_option(UNUSED void** state) {
+    mock_netmodel_query_t netmodel_query = {0};
+    expect_string(__wrap_gmap_client_init, bus_ctx, test_setup_bus_ctx());
+    will_return(__wrap_netmodel_initialize, true);
 
-    expect_string(__wrap_gmap_devices_createDevice, key, "TEST-HGW-NAME");
-    expect_string(__wrap_gmap_devices_createDevice, discovery_source, "gmap-self");
-    expect_string(__wrap_gmap_devices_createDevice, tags, "self physical");
-    will_return(__wrap_gmap_devices_createDevice, true);
-    // check if amxb_who_has is called
-    will_return(__wrap_amxb_be_who_has, 0);
+    // GIVEN a configuration where the selfdev name is non-standard
+    amxc_var_add_key(cstring_t, &test_setup_parser()->config, "gmap-mod-self_devtype", "hgw");
+    amxc_var_add_key(cstring_t, &test_setup_parser()->config, "gmap-mod-self_selfdev-name", "TEST-HGW-NAME");
 
-    assert_int_equal(_gmap_self_main_sop(0, &dm, &parser), 0);
-    assert_int_equal(_gmap_self_main_sop(1, &dm, &parser), 0);
+    // EXPECT the self-device to be created with that non-standard name
+    mock_gmap_expect_createDevice("TEST-HGW-NAME", "gmap-self", "self physical hgw", true, NULL, true);
+    mock_gmap_expect_setActive("TEST-HGW-NAME", true, true);
+
+    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &netmodel_query);
+
+    // WHEN starting
+    assert_int_equal(_gmap_self_main(AMXO_START, test_setup_dm(), test_setup_parser()), 0);
+
+    assert_int_equal(_gmap_self_main(AMXO_STOP, test_setup_dm(), test_setup_parser()), 0);
+}
+
+void test_selfdev_devtype_is_taken_from_config_option(UNUSED void** state) {
+    mock_netmodel_query_t netmodel_query = {0};
+    expect_string(__wrap_gmap_client_init, bus_ctx, test_setup_bus_ctx());
+    will_return(__wrap_netmodel_initialize, true);
+
+    // GIVEN a configuration where the device type is wifirepeater instead of hgw
+    amxc_var_add_key(cstring_t, &test_setup_parser()->config, "gmap-mod-self_devtype", "wifirepeater");
+
+    // EXPECT the self-device to be created with "wifirepeater" tag and no "hgw" tag
+    mock_gmap_expect_createDevice("self", "gmap-self", "self physical wifirepeater", true, NULL, true);
+    mock_gmap_expect_setActive("self", true, true);
+
+    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &netmodel_query);
+
+    // WHEN starting
+    assert_int_equal(_gmap_self_main(AMXO_START, test_setup_dm(), test_setup_parser()), 0);
+
+    assert_int_equal(_gmap_self_main(AMXO_STOP, test_setup_dm(), test_setup_parser()), 0);
 }
 
 void test_entry_point_ignores_unhandled_reasons(UNUSED void** state) {
-    assert_int_equal(_gmap_self_main_sop(99, &dm, &parser), 0);
-}
-
-void test_can_switch_to_other_connection_when_active_is_closed(UNUSED void** state) {
-    expect_string(__wrap_gmap_devices_createDevice, key, "TEST-HGW-NAME");
-    expect_string(__wrap_gmap_devices_createDevice, discovery_source, "gmap-self");
-    expect_string(__wrap_gmap_devices_createDevice, tags, "self physical");
-    will_return(__wrap_gmap_devices_createDevice, true);
-
-    // check if amxb_who_has is called
-    will_return(__wrap_amxb_be_who_has, 0);
-    assert_int_equal(_gmap_self_main_sop(0, &dm, &parser), 0);
-
-    // check if amxb_who_has is called
-    will_return(__wrap_amxb_be_who_has, 0);
-    amxo_connection_remove(&parser, amxb_get_fd(bus_ctx));
-
-    amxb_disconnect(bus_ctx);
-    amxb_free(&bus_ctx);
+    assert_int_equal(_gmap_self_main(99, test_setup_dm(), test_setup_parser()), 0);
 }
 
 void test_fails_to_start_when_no_devices_object_found(UNUSED void** state) {
-    amxb_disconnect(alternative_bus_ctx);
-    amxb_free(&alternative_bus_ctx);
+    int ret = -1;
 
-    // check if amxb_who_has is called
-    will_return(__wrap_amxb_be_who_has, 0);
-    assert_int_not_equal(_gmap_self_main_sop(0, &dm, &parser), 0);
+    // GIVEN that there is no bus
+    test_setup_destroy_bus_ctx();
+
+
+    // WHEN starting
+    ret = _gmap_self_main(AMXO_START, test_setup_dm(), test_setup_parser());
+
+    // THEN it failed to start
+    assert_int_not_equal(ret, 0);
 }

@@ -30,10 +30,10 @@ CFLAGS += -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500
 ifeq ($(CC_NAME),g++)
     CFLAGS += -std=c++2a
 else
-	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=c11
+    CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=gnu11
 endif
 
-LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC -lamxj -lamxc -lamxd -lgmap-client -lsahtrace
+LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC -lamxj -lamxc -lamxd -lamxs -lgmap-client -lsahtrace -lnetmodel
 
 # targets
 all: $(TARGET_SO)

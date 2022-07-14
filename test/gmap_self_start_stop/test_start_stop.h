@@ -61,15 +61,12 @@
 #ifndef __TEST_START_STOP_H__
 #define __TEST_START_STOP_H__
 
-int test_setup(void** state);
-int test_teardown(void** state);
-
-void test_can_start_plugin(void** state);
+void test_can_start_and_stop_plugin(void** state);
 void test_can_stop_plugin(void** state);
 void test_start_fails_when_create_device_fails(void** state);
-void test_hgw_name_is_taken_from_config_option(void** state);
+void test_selfdev_name_is_taken_from_config_option(void** state);
+void test_selfdev_devtype_is_taken_from_config_option(void** state);
 void test_entry_point_ignores_unhandled_reasons(void** state);
-void test_can_switch_to_other_connection_when_active_is_closed(void** state);
 void test_fails_to_start_when_no_devices_object_found(void** state);
 
 #endif // __TEST_START_STOP_H__

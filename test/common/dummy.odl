@@ -1,7 +1,6 @@
 %config {
     func-return = {
-        network_device_status = "../common/data/network_devices.json",
-        deviceinfo_get = "../common/data/deviceinfo.json"
+        network_device_status = "../common/data/network_devices.json"
     };
 }
 
@@ -13,6 +12,28 @@
     }
 
     object DeviceInfo {
-        htable _get();
+        %read-only csv_string DeviceCategory;
+        %read-only string Manufacturer;
+        %read-only string ManufacturerOUI;
+        %read-only string CID;
+        %read-only string PEN;
+        %persistent string FriendlyName;
+        %read-only string ModelName;
+        %read-only string ModelNumber;
+        %read-only string Description;
+        %read-only string ProductClass;
+        %read-only string SerialNumber;
+        %read-only string HardwareVersion;
+        %read-only string SoftwareVersion;
+        %read-only string ActiveFirmwareImage;
+        %persistent string BootFirmwareImage;
+        %read-only csv_string AdditionalHardwareVersion;
+        %read-only csv_string AdditionalSoftwareVersion;
+        %persistent string ProvisioningCode;
+        %read-only uint32 UpTime;
+        datetime FirstUseDate;
     }
 }
+
+include "dummy-netmodel.odl";
+include "dummy-gmap.odl";

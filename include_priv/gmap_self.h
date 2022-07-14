@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2020 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2022 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -57,42 +59,23 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
+#if !defined(__GMAP_SELF_H__)
+#define __GMAP_SELF_H__
+#ifdef __cplusplus
+extern "C" {
+#endif
 
-#include <stdlib.h>
-#include <stdio.h>
-#include <setjmp.h>
-#include <stdarg.h>
-#include <cmocka.h>
+#include "gmap_self_types.h"
+#include <stdbool.h>
+#include <amxc/amxc_macros.h>
 
-#include "mock.h"
 
-bool __wrap_gmap_devices_createDevice(UNUSED const char* key,
-                                      UNUSED const char* discovery_source,
-                                      UNUSED const char* tags,
-                                      UNUSED bool persistent,
-                                      UNUSED const char* default_name) {
-    bool rv = mock();
-    check_expected(key);
-    check_expected(discovery_source);
-    check_expected(tags);
+typedef struct gmap_self gmap_self_t;
 
-    return rv;
+bool PRIVATE gmap_self_new(gmap_self_t** self, const char* selfdev_name, gmap_self_selfdev_devtype_e devtype);
+void PRIVATE gmap_self_delete(gmap_self_t** self);
+
+#ifdef __cplusplus
 }
-
-amxc_var_t* __wrap_gmap_device_get(UNUSED const char* key, UNUSED uint32_t flags) {
-
-    return NULL;
-}
-
-bool __wrap_gmap_devices_setLink(UNUSED const char* upper,
-                                 UNUSED const char* lower,
-                                 UNUSED const char* type) {
-
-    return true;
-}
-
-bool __wrap_gmap_device_set(UNUSED const char* key,
-                            UNUSED amxc_var_t* values) {
-
-    return true;
-}
+#endif
+#endif
