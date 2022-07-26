@@ -27,14 +27,14 @@ m4_ifelse(CONFIG_SAH_SERVICES_GMAP_SELF_DEVTYPE_WIFIREPEATER,y,`
         "${prefix}${plugin-dir}/modules",
         "${prefix}/usr/local/lib/amx/${name}",
         "${prefix}/usr/local/lib/amx/modules",        
-        "${prefix}${plugin-dir}/gmap-server/modules"
+        "${prefix}${plugin-dir}/gmap-client/modules"
     ];
 
     include-dirs = [
         ".",
         "${prefix}${cfg-dir}/${name}",
         "${prefix}${cfg-dir}/modules",
-        "${prefix}${cfg-dir}/gmap-server/modules"
+        "${prefix}${cfg-dir}/gmap-client/modules"
     ];
 }
 
