@@ -1,3 +1,9 @@
+gmap-mod-self (1.0.0) unstable; urgency=medium
+
+  * [prpl][gMap] gMap needs to be split in a gMap-core and gMap-client process
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 26 Jul 2022 08:40:05 +0000
+
 gmap-mod-self (0.0.17) unstable; urgency=medium
 
   * Switch to using netmodel and amxs
