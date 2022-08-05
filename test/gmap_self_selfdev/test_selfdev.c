@@ -113,8 +113,8 @@ void test_gmap_self_selfdev_create__repeater(UNUSED void** state) {
     // GIVEN populated deviceinfo
     test_setup_parse_odl("../common/data/deviceinfo.odl");
 
-    // EXPECT gmap device creation will happen with "wifirepeater" tag (and no "hgw" tag)
-    mock_gmap_expect_createDevice("selfbox", "gmap-self", "self physical wifirepeater", true, NULL, true);
+    // EXPECT gmap device creation will happen without "hgw" tag
+    mock_gmap_expect_createDevice("selfbox", "gmap-self", "self physical", true, NULL, true);
 
     // EXPECT device will be set as active
     mock_gmap_expect_setActive("selfbox", true, true);

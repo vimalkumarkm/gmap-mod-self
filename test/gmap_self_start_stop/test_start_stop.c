@@ -149,8 +149,8 @@ void test_selfdev_devtype_is_taken_from_config_option(UNUSED void** state) {
     // GIVEN a configuration where the device type is wifirepeater instead of hgw
     amxc_var_add_key(cstring_t, &test_setup_parser()->config, "gmap-mod-self_devtype", "wifirepeater");
 
-    // EXPECT the self-device to be created with "wifirepeater" tag and no "hgw" tag
-    mock_gmap_expect_createDevice("self", "gmap-self", "self physical wifirepeater", true, NULL, true);
+    // EXPECT the self-device to be created without "hgw" tag
+    mock_gmap_expect_createDevice("self", "gmap-self", "self physical", true, NULL, true);
     mock_gmap_expect_setActive("self", true, true);
 
     mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &netmodel_query);
