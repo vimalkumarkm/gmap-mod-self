@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.0.1 - 2022-08-22(14:25:35 +0000)
+
+### Other
+
+- remove "wifirepeater" tag until clear why needed
+
 ## Release v1.0.0 - 2022-07-26(08:40:05 +0000)
 
 ### Other
