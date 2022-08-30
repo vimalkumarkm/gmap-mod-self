@@ -42,6 +42,7 @@ import "${name}.so" as "${name}";
 #include "mod_sahtrace.odl";
 
 requires "NetModel.Intf.ip-loopback.";
+requires "Devices.Device.";
 
 %define {
     entry-point gmap-mod-self.gmap_self_main;
