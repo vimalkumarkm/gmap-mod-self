@@ -70,6 +70,7 @@
 #include <cmocka.h>
 #include <string.h>
 #include <debug/sahtrace.h>
+#include "dummy.h"
 
 
 amxb_bus_ctx_t* __wrap_netmodel_get_amxb_bus(void) {
@@ -143,6 +144,7 @@ amxc_var_t* __wrap_netmodel_getIntfs(const char* const interface UNUSED,
     return NULL;
 }
 
+
 netmodel_query_t* __wrap_netmodel_openQuery_getIntfs(const char* intf,
                                                      const char* subscriber,
                                                      const char* flag,
@@ -164,6 +166,52 @@ netmodel_query_t* __wrap_netmodel_openQuery_getIntfs(const char* intf,
     }
 
     return (netmodel_query_t*) rv;
+}
+
+void mock_netmodel_call_getAddrs_callback(mock_netmodel_query_t* query, const char* data_json_file) {
+    amxc_var_t* data = dummy_read_json_from_file(data_json_file);
+    assert_non_null(data);
+    query->callback(NULL, data, query->userdata);
+    amxc_var_delete(&data);
+}
+
+netmodel_query_t* __wrap_netmodel_openQuery_getAddrs(const char* intf,
+                                                     const char* subscriber,
+                                                     const char* flag,
+                                                     const char* traverse,
+                                                     netmodel_callback_t handler,
+                                                     void* userdata) {
+
+    mock_netmodel_query_t* rv = (mock_netmodel_query_t*) mock();
+    check_expected(intf);
+    check_expected(subscriber);
+    check_expected(flag);
+    check_expected(traverse);
+    assert_non_null(handler);
+    if(rv != NULL) {
+        rv->callback = handler;
+        rv->userdata = userdata;
+        rv->intfname = strdup(intf);
+        mock_netmodel_call_getAddrs_callback(rv, rv->init_cb_data_json);
+    }
+
+    return (netmodel_query_t*) rv;
+}
+
+void mock_netmodel_expect_openQuery_getAddrs(const char* expect_intf,
+                                             const char* expect_flag,
+                                             const char* expect_traverse,
+                                             mock_netmodel_query_t* returnvalue) {
+
+    expect_string(__wrap_netmodel_openQuery_getAddrs, intf, expect_intf);
+    expect_string(__wrap_netmodel_openQuery_getAddrs, subscriber, "gmap-self");
+    if(expect_flag != NULL) {
+        expect_string(__wrap_netmodel_openQuery_getAddrs, flag, expect_flag);
+    } else {
+        expect_value(__wrap_netmodel_openQuery_getAddrs, flag, expect_flag);
+    }
+    expect_string(__wrap_netmodel_openQuery_getAddrs, traverse, expect_traverse);
+    will_return(__wrap_netmodel_openQuery_getAddrs, returnvalue);
 }
 
 void __wrap_netmodel_closeQuery(netmodel_query_t* netmodel_query) {

@@ -36,12 +36,18 @@ MOCK_WRAP += gmap_devices_setLink \
              gmap_device_setActive \
              gmap_client_init \
              gmap_get_bus_ctx \
+             gmap_ip_device_add_address \
+             gmap_ip_device_set_address \
+             gmap_ip_device_get_address \
+             gmap_ip_device_get_addresses \
+             gmap_ip_device_delete_address \
              amxb_be_who_has \
              netmodel_getParameters \
              netmodel_luckyIntf \
              netmodel_getIntfs \
              netmodel_openQuery_getIntfs \
              netmodel_openQuery_getParameters \
+             netmodel_openQuery_getAddrs \
              netmodel_closeQuery \
              netmodel_get_amxb_bus \
              netmodel_initialize \

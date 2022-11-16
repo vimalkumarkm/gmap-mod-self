@@ -24,6 +24,36 @@
             /* bridges and ethernet ports: */
             read-only string NetDevName;
             read-only uint32 NetDevIndex;
+
+
+            /** Note: normally behind ip mib */
+            object IPv4Address[] {
+                string Address;
+                string Status {
+                    default "not reachable";
+                    on action validate call check_enum ["reachable", "not reachable", "error"];
+                }
+                string Scope {
+                    default "unknown";
+                    on action validate call check_enum ["global", "link", "unknown"];
+                }
+                string AddressSource;
+                bool Reserved;
+            }
+
+            /** Note: normally behind ip mib */
+            object IPv6Address[] {
+                string Address;
+                string Status {
+                    default "not reachable";
+                    on action validate call check_enum ["reachable", "not reachable", "error"];
+                }
+                string Scope{
+                    default "unknown";
+                    on action validate call check_enum ["global", "site", "link", "unknown"];
+                }
+                string AddressSource;
+            }
         }
     }
 }

@@ -67,5 +67,9 @@ void test_gmap_self_bridge_new__normal_case(void** state);
 void test_gmap_self_bridge_new__device_creation_failure(void** state);
 void test_gmap_self_bridge_new__mac_is_late(void** state);
 void test_gmap_self_bridge__mac_changes(void** state);
+void test_gmap_self_bridge_new__bridge_has_ip(void** state);
+void test_gmap_self_bridge__ip_appears_late(void** state);
+void test_gmap_self_bridge__ip_disappears(void** state);
+void test_gmap_self_bridge__ip_changes(void** state);
 
 #endif

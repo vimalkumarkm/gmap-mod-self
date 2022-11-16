@@ -74,6 +74,10 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_gmap_self_bridge_new__device_creation_failure, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_bridge_new__mac_is_late, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_bridge__mac_changes, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_bridge_new__bridge_has_ip, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_bridge__ip_appears_late, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_bridge__ip_disappears, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_bridge__ip_changes, test_setup, test_teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

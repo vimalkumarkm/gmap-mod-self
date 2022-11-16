@@ -84,7 +84,7 @@ typedef struct _dummy_app {
 
 static dummy_app_t app;
 
-static amxc_var_t* dummy_read_json_from_file(const char* fname) {
+amxc_var_t* dummy_read_json_from_file(const char* fname) {
     int fd = -1;
     variant_json_t* reader = NULL;
     amxc_var_t* data = NULL;

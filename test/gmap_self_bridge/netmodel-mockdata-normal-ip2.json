@@ -1,0 +1,22 @@
+[
+    {
+        "Address": "192.168.1.2",
+        "Family": "ipv4",
+        "Flags": "permanent",
+        "NetDevName": "br-lan",
+        "NetModelIntf": "ip-lan",
+        "Peer": "",
+        "PrefixLen": 24,
+        "Scope": "global"
+    },
+    {
+        "Address": "fe80::211:11ff:fe01:2401",
+        "Family": "ipv6",
+        "Flags": "permanent",
+        "NetDevName": "br-lan",
+        "NetModelIntf": "ip-lan",
+        "Peer": "",
+        "PrefixLen": 64,
+        "Scope": "link"
+    }
+]

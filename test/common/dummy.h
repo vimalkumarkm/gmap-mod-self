@@ -76,6 +76,8 @@ amxd_status_t dummy_function(amxd_object_t* object,
                              amxc_var_t* ret);
 int _dummy_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
 
+amxc_var_t* dummy_read_json_from_file(const char* fname);
+
 
 void dummy_set_file(const char* function, const char* file);
 

@@ -1,0 +1,16 @@
+{
+    "192.168.1.1": {
+        "Address": "192.168.1.1",
+        "Status": "reachable",
+        "Scope": "global",
+        "AddressSource": "self",
+        "Reserved": true
+    },
+    "fe80::211:11ff:fe01:2401": {
+        "Address": "fe80::211:11ff:fe01:2401",
+        "Status": "reachable",
+        "Scope": "link",
+        "AddressSource": "self",
+        "Reserved": true
+    }
+}

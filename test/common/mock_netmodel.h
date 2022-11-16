@@ -84,6 +84,8 @@ typedef struct {
     /** Initial query result for queries that give hashtables */
     const char* key;
     const char* value;
+    /** Initial query result for queries that get their data from a json file */
+    const char* init_cb_data_json;
 } mock_netmodel_query_t;
 
 amxb_bus_ctx_t* __wrap_netmodel_get_amxb_bus(void);
@@ -121,6 +123,19 @@ void mock_netmodel_expect_openQuery_getIntfs(const char* expect_intf,
                                              const char* expect_flag,
                                              const char* expect_traverse,
                                              mock_netmodel_query_t* returnvalue);
+
+netmodel_query_t* __wrap_netmodel_openQuery_getAddrs(const char* intf,
+                                                     const char* subscriber,
+                                                     const char* flag,
+                                                     const char* traverse,
+                                                     netmodel_callback_t handler,
+                                                     void* userdata);
+void mock_netmodel_expect_openQuery_getAddrs(const char* expect_intf,
+                                             const char* expect_flag,
+                                             const char* expect_traverse,
+                                             mock_netmodel_query_t* returnvalue);
+void mock_netmodel_call_getAddrs_callback(mock_netmodel_query_t* query, const char* data_json_file);
+
 void __wrap_netmodel_closeQuery(netmodel_query_t* query_netmodel);
 
 void mock_netmodel_call_getintf_callback(mock_netmodel_query_t* query, const char* bridge1, const char* bridge2, const char* bridge3);

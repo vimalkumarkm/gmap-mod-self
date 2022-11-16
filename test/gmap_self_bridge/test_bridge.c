@@ -80,12 +80,14 @@
 #include <amxc/amxc_macros.h>
 #include <netmodel/client.h>
 #include <amxs/amxs.h>
+#include <sys/socket.h>
 
 void test_gmap_self_bridge_new__normal_case(UNUSED void** state) {
     bool ok = false;
     gmap_self_selfdev_t* selfdev = NULL;
     gmap_self_bridge_t* bridge = NULL;
     mock_netmodel_query_t mac_query = {.key = "somedev", .value = "12:34:56:ab:cd:ef" };
+    mock_netmodel_query_t ip_query = {.init_cb_data_json = "netmodel-mockdata-empty-addresses.json"};
 
     // GIVEN a selfdev and a bridge in netmodel
     // selfdev:
@@ -93,9 +95,11 @@ void test_gmap_self_bridge_new__normal_case(UNUSED void** state) {
     // bridge in netmodel:
     test_setup_parse_odl("../common/data/netmodel-data.odl");
     mock_netmodel_expect_openQuery_getParameters("bridge-lan_bridge", "MACAddress", NULL, "up", &mac_query);
+    mock_netmodel_expect_openQuery_getAddrs("bridge-lan_bridge", NULL, "up", &ip_query);
 
     // EXPECT the device in gmap to be created, with correct name, flags
-    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface", false, NULL, true);
+    mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
+    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface bridge ipv4 ipv6", false, NULL, true);
 
     // EXPECT "Active" field of device to be set
     mock_gmap_expect_setActive("bridge-lan_bridge", true, true);
@@ -123,12 +127,15 @@ void test_gmap_self_bridge_new__mac_is_late(UNUSED void** state) {
     gmap_self_selfdev_t* selfdev = NULL;
     gmap_self_bridge_t* bridge = NULL;
     mock_netmodel_query_t mac_query = {0};
+    mock_netmodel_query_t ip_query = {.init_cb_data_json = "netmodel-mockdata-empty-addresses.json"};
 
     // GIVEN a bridge that does not know its mac address yet
     selfdev = test_setup_create_selfdev();
     test_setup_parse_odl("../common/data/netmodel-data.odl");
     mock_netmodel_expect_openQuery_getParameters("bridge-lan_bridge", "MACAddress", NULL, "up", &mac_query);
-    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface", false, NULL, true);
+    mock_netmodel_expect_openQuery_getAddrs("bridge-lan_bridge", NULL, "up", &ip_query);
+    mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
+    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface bridge ipv4 ipv6", false, NULL, true);
     mock_gmap_expect_setActive("bridge-lan_bridge", true, true);
     mock_gmap_expect_setLink("superDuperHGW", "bridge-lan_bridge", NULL, true);
     ok = gmap_self_bridge_new(&bridge, selfdev, "bridge-lan_bridge");
@@ -150,12 +157,15 @@ void test_gmap_self_bridge__mac_changes(UNUSED void** state) {
     gmap_self_selfdev_t* selfdev = NULL;
     gmap_self_bridge_t* bridge = NULL;
     mock_netmodel_query_t mac_query = {.key = "somedev", .value = "12:34:56:ab:cd:ef" };
+    mock_netmodel_query_t ip_query = {.init_cb_data_json = "netmodel-mockdata-empty-addresses.json"};
 
     // GIVEN a bridge with a mac
     selfdev = test_setup_create_selfdev();
     test_setup_parse_odl("../common/data/netmodel-data.odl");
     mock_netmodel_expect_openQuery_getParameters("bridge-lan_bridge", "MACAddress", NULL, "up", &mac_query);
-    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface", false, NULL, true);
+    mock_netmodel_expect_openQuery_getAddrs("bridge-lan_bridge", NULL, "up", &ip_query);
+    mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
+    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface bridge ipv4 ipv6", false, NULL, true);
     mock_gmap_expect_setActive("bridge-lan_bridge", true, true);
     mock_gmap_expect_setLink("superDuperHGW", "bridge-lan_bridge", NULL, true);
     ok = gmap_self_bridge_new(&bridge, selfdev, "bridge-lan_bridge");
@@ -191,7 +201,7 @@ void test_gmap_self_bridge_new__device_creation_failure(UNUSED void** state) {
     test_setup_parse_odl("../common/data/netmodel-data.odl");
 
     // EXPECT the device in gmap creation will fail
-    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface", false, NULL, false);
+    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface bridge ipv4 ipv6", false, NULL, false);
 
     // WHEN creating a new bridge
     ok = gmap_self_bridge_new(&bridge, selfdev, "bridge-lan_bridge");
@@ -203,3 +213,132 @@ void test_gmap_self_bridge_new__device_creation_failure(UNUSED void** state) {
     gmap_self_selfdev_delete(&selfdev);
 }
 
+void test_gmap_self_bridge_new__bridge_has_ip(UNUSED void** state) {
+    bool ok = false;
+    gmap_self_selfdev_t* selfdev = NULL;
+    gmap_self_bridge_t* bridge = NULL;
+    mock_netmodel_query_t mac_query = {};
+    mock_netmodel_query_t ip_query = {.init_cb_data_json = "netmodel-mockdata-normal.json"};
+
+    // GIVEN gmap, a selfdev and a bridge in netmodel that has an IP
+    // selfdev:
+    selfdev = test_setup_create_selfdev();
+    // bridge in netmodel:
+    test_setup_parse_odl("../common/data/netmodel-data.odl");
+    mock_netmodel_expect_openQuery_getParameters("bridge-lan_bridge", "MACAddress", NULL, "up", &mac_query);
+
+    // EXPECT the bridge to be given an IP in gmap
+    mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
+    mock_gmap_expect_ip_device_add_address("bridge-lan_bridge", AF_INET, "192.168.1.1", "global", "reachable", "self", true, amxd_status_ok);
+    mock_gmap_expect_ip_device_add_address("bridge-lan_bridge", AF_INET6, "fe80::211:11ff:fe01:2401", "link", "reachable", "self", true, amxd_status_ok);
+    // (unrelated things that also happen):
+    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface bridge ipv4 ipv6", false, NULL, true);
+    mock_gmap_expect_setActive("bridge-lan_bridge", true, true);
+    mock_gmap_expect_setLink("superDuperHGW", "bridge-lan_bridge", NULL, true);
+
+    // WHEN creating a new bridge
+    mock_netmodel_expect_openQuery_getAddrs("bridge-lan_bridge", NULL, "up", &ip_query);
+    ok = gmap_self_bridge_new(&bridge, selfdev, "bridge-lan_bridge");
+    assert_true(ok);
+    assert_non_null(bridge);
+
+    gmap_self_bridge_delete(&bridge);
+    gmap_self_selfdev_delete(&selfdev);
+}
+
+static void s_new_bridge(gmap_self_bridge_t** bridge, gmap_self_selfdev_t** selfdev, mock_netmodel_query_t* ip_query, mock_netmodel_query_t* mac_query) {
+    bool ok = false;
+    *mac_query = (mock_netmodel_query_t) {.key = "somedev", .value = "12:34:56:ab:cd:ef" };
+    *ip_query = (mock_netmodel_query_t) {.init_cb_data_json = "netmodel-mockdata-empty-addresses.json"};
+
+    // selfdev:
+    *selfdev = test_setup_create_selfdev();
+    // bridge in netmodel:
+    test_setup_parse_odl("../common/data/netmodel-data.odl");
+    mock_netmodel_expect_openQuery_getParameters("bridge-lan_bridge", "MACAddress", NULL, "up", mac_query);
+    mock_netmodel_expect_openQuery_getAddrs("bridge-lan_bridge", NULL, "up", ip_query);
+
+    // device created:
+    mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
+    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface bridge ipv4 ipv6", false, NULL, true);
+
+    // active set:
+    mock_gmap_expect_setActive("bridge-lan_bridge", true, true);
+
+    // link:
+    mock_gmap_expect_setLink("superDuperHGW", "bridge-lan_bridge", NULL, true);
+
+    // creating bridge
+    ok = gmap_self_bridge_new(bridge, *selfdev, "bridge-lan_bridge");
+    assert_true(ok);
+}
+
+void test_gmap_self_bridge__ip_appears_late(UNUSED void** state) {
+    mock_netmodel_query_t ip_query = {0};
+    mock_netmodel_query_t mac_query = {0};
+    gmap_self_bridge_t* bridge = NULL;
+    gmap_self_selfdev_t* selfdev = NULL;
+
+    // GIVEN a gmap bridge
+    s_new_bridge(&bridge, &selfdev, &ip_query, &mac_query);
+
+    // EXPECT address to be added:
+    mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
+    mock_gmap_expect_ip_device_add_address("bridge-lan_bridge", AF_INET, "192.168.1.1", "global", "reachable", "self", true, amxd_status_ok);
+    mock_gmap_expect_ip_device_add_address("bridge-lan_bridge", AF_INET6, "fe80::211:11ff:fe01:2401", "link", "reachable", "self", true, amxd_status_ok);
+
+    // WHEN netmodel reports the bridge has a new IP
+    mock_netmodel_call_getAddrs_callback(&ip_query, "netmodel-mockdata-normal.json");
+
+    gmap_self_bridge_delete(&bridge);
+    gmap_self_selfdev_delete(&selfdev);
+}
+
+void test_gmap_self_bridge__ip_disappears(UNUSED void** state) {
+    mock_netmodel_query_t ip_query = {};
+    mock_netmodel_query_t mac_query = {};
+    gmap_self_bridge_t* bridge = NULL;
+    gmap_self_selfdev_t* selfdev = NULL;
+
+    // GIVEN a gmap bridge with two IPs
+    s_new_bridge(&bridge, &selfdev, &ip_query, &mac_query);
+    mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
+    mock_gmap_expect_ip_device_add_address("bridge-lan_bridge", AF_INET, "192.168.1.1", "global", "reachable", "self", true, amxd_status_ok);
+    mock_gmap_expect_ip_device_add_address("bridge-lan_bridge", AF_INET6, "fe80::211:11ff:fe01:2401", "link", "reachable", "self", true, amxd_status_ok);
+    mock_netmodel_call_getAddrs_callback(&ip_query, "netmodel-mockdata-normal.json");
+
+    // EXPECT one IP to be removed
+    mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-normal.json");
+    mock_gmap_ip_device_delete_address("bridge-lan_bridge", AF_INET, "192.168.1.1");
+
+    // WHEN netmodel reports that one IP is gone
+    mock_netmodel_call_getAddrs_callback(&ip_query, "netmodel-mockdata-only-ipv6.json");
+
+    gmap_self_bridge_delete(&bridge);
+    gmap_self_selfdev_delete(&selfdev);
+}
+
+void test_gmap_self_bridge__ip_changes(UNUSED void** state) {
+    mock_netmodel_query_t ip_query = {};
+    mock_netmodel_query_t mac_query = {};
+    gmap_self_bridge_t* bridge = NULL;
+    gmap_self_selfdev_t* selfdev = NULL;
+
+    // GIVEN a gmap bridge with two IPs
+    s_new_bridge(&bridge, &selfdev, &ip_query, &mac_query);
+    mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
+    mock_gmap_expect_ip_device_add_address("bridge-lan_bridge", AF_INET, "192.168.1.1", "global", "reachable", "self", true, amxd_status_ok);
+    mock_gmap_expect_ip_device_add_address("bridge-lan_bridge", AF_INET6, "fe80::211:11ff:fe01:2401", "link", "reachable", "self", true, amxd_status_ok);
+    mock_netmodel_call_getAddrs_callback(&ip_query, "netmodel-mockdata-normal.json");
+
+    // EXPECT one IP to be removed and one to be added
+    mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-normal.json");
+    mock_gmap_ip_device_delete_address("bridge-lan_bridge", AF_INET, "192.168.1.1");
+    mock_gmap_expect_ip_device_add_address("bridge-lan_bridge", AF_INET, "192.168.1.2", "global", "reachable", "self", true, amxd_status_ok);
+
+    // WHEN netmodel reports that one IP has changed
+    mock_netmodel_call_getAddrs_callback(&ip_query, "netmodel-mockdata-normal-ip2.json");
+
+    gmap_self_bridge_delete(&bridge);
+    gmap_self_selfdev_delete(&selfdev);
+}

@@ -69,6 +69,7 @@
 #include <gmap/gmap_devices.h>
 #include <malloc.h>
 #include <string.h>
+#include <sys/socket.h>
 
 #define ME "bridges"
 
@@ -80,10 +81,106 @@
  */
 struct gmap_self_bridge {
     amxs_sync_ctx_t* sync_ctx;
-    /** Note: referenced to by `query_mac_sync`. */
+    /** Note: referenced to by `query_mac_sync` and `query_ip_sync`. */
     char* name;
     netmodel_query_t* query_mac_sync;
+    netmodel_query_t* query_ip_sync;
 };
+
+/**
+ *
+ * @param old_gmap_addresses
+ *   of the form `{ "192.168.1.1" => { "Family" => "ipv4", ... }, "192.168.123.4" => { ... }, ...}`.
+ */
+static void s_sync_netmodel_address_to_gmap(const amxc_var_t* old_gmap_addresses, const char* intf_name, const amxc_var_t* netmodel_address) {
+    const char* address = GET_CHAR(netmodel_address, "Address");
+    const char* family = GET_CHAR(netmodel_address, "Family");
+    const char* scope = GET_CHAR(netmodel_address, "Scope");
+    amxd_status_t status = amxd_status_unknown_error;
+    when_str_empty_trace(address, exit, ERROR, "NULL/Empty");
+    when_str_empty_trace(family, exit, ERROR, "NULL/Empty");
+    when_str_empty_trace(scope, exit, ERROR, "NULL/Empty");
+
+    // Skip if already exists
+    when_not_null(amxc_var_get_key(old_gmap_addresses, address, AMXC_VAR_FLAG_DEFAULT), exit);
+
+    status = gmap_ip_device_add_address(intf_name, gmap_ip_family_string2id(family), address, scope,
+                                        GMAP_IP_STATUS_REACHABLE, "self", true);
+    when_failed_trace(status, exit, ERROR, "Error adding ip %s to %s", address, intf_name);
+
+exit:
+    return;
+}
+
+/**
+ * @param netmodel_addresses
+ *   of the form: `[ { Address = "192.168.1.1", Family = "ipv4", ... }, { Address = "2a02:1802:94:43a0::1", Family = "ipv6", ...}, ...]
+ */
+static bool s_netmodel_addrlist_has_ip(const amxc_var_t* netmodel_addresses, const char* needle_ip) {
+    when_null_trace(netmodel_addresses, error, ERROR, "NULL");
+    when_null_trace(needle_ip, error, ERROR, "NULL");
+
+    amxc_var_for_each(haystack_item, netmodel_addresses) {
+        const char* haystack_ip = GET_CHAR(haystack_item, "Address");
+        when_null_trace(haystack_ip, error, ERROR, "NULL");
+        if(0 == strcasecmp(haystack_ip, needle_ip)) {
+            return true;
+        }
+    }
+    return false;
+
+error:
+    return false;
+}
+
+/**
+ * Called when netmodel knows and changes the IP address of an interfaces. Sets it in gmap.
+ *
+ * Implements @ref netmodel_callback_t
+ *
+ * @param netmodel_addresses
+ *   of the form: `[ { Address = "192.168.1.1", Family = "ipv4", ... }, { Address = "2a02:1802:94:43a0::1",  Family = "ipv6", ...}, ...]
+ */
+static void s_netmodel_ip_cb(const char* sig_name UNUSED, const amxc_var_t* netmodel_addresses, void* priv) {
+    const char* intf_name = priv;
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t old_gmap_addresses;
+    amxc_var_init(&old_gmap_addresses);
+    when_null_trace(intf_name, exit, ERROR, "NULL");
+    when_null_trace(netmodel_addresses, exit, ERROR, "NULL");
+
+    status = gmap_ip_device_get_addresses(intf_name, &old_gmap_addresses);
+    when_failed_trace(status, exit, ERROR, "Error getting current addresses for %s", intf_name);
+
+    // Delete addresses that are not in netmodel anymore
+    amxc_var_for_each(old_gmap_address, &old_gmap_addresses) {
+        const char* gmap_ip = GET_CHAR(old_gmap_address, "Address");
+        if(!s_netmodel_addrlist_has_ip(netmodel_addresses, gmap_ip)) {
+            gmap_ip_device_delete_address(intf_name, gmap_ip_family(gmap_ip), gmap_ip);
+        }
+    }
+
+    // Add addresses that were not in gmap yet.
+    amxc_var_for_each(netmodel_address, netmodel_addresses) {
+        s_sync_netmodel_address_to_gmap(&old_gmap_addresses, intf_name, netmodel_address);
+    }
+
+exit:
+    amxc_var_clean(&old_gmap_addresses);
+    return;
+}
+
+static netmodel_query_t* s_start_ip_sync(const char* intf_name) {
+    netmodel_query_t* query = NULL;
+    when_str_empty_trace(intf_name, exit, ERROR, "Invalid argument");
+
+    query = netmodel_openQuery_getAddrs(intf_name, "gmap-self", NULL, netmodel_traverse_up, s_netmodel_ip_cb, (void*) intf_name);
+
+    when_null_trace(query, exit, ERROR, "%s: cannot open query", intf_name);
+
+exit:
+    return query;
+}
 
 /** can only be called once for given bridge */
 static bool s_start_sync(gmap_self_bridge_t* bridge) {
@@ -113,6 +210,10 @@ static bool s_start_sync(gmap_self_bridge_t* bridge) {
     bridge->query_mac_sync = gmap_self_util_start_mac_sync(name);
     when_null_trace(bridge->query_mac_sync, exit, ERROR, "%s: Error starting mac sync", name);
 
+    // Sync IP:
+    bridge->query_ip_sync = s_start_ip_sync(name);
+    when_null_trace(bridge->query_ip_sync, exit, ERROR, "%s: Error starting mac sync", name);
+
     retval = true;
 exit:
     free(netmodel_path);
@@ -125,7 +226,7 @@ static bool s_start(gmap_self_bridge_t* bridge, gmap_self_selfdev_t* selfdev) {
     const char* name = gmap_self_bridge_name(bridge);
 
     // Create gmap dev:
-    ok = gmap_devices_createDevice(name, "gmap-self", "self lan mac nemo interface", false, NULL);
+    ok = gmap_devices_createDevice(name, "gmap-self", "self lan mac nemo interface bridge ipv4 ipv6", false, NULL);
     when_false_trace(ok, error, ERROR, "Failed to create bridge '%s'", name);
     SAH_TRACEZ_INFO(ME, "Created bridge '%s'", name);
 
@@ -171,6 +272,9 @@ void gmap_self_bridge_delete(gmap_self_bridge_t** bridge) {
 
     netmodel_closeQuery((*bridge)->query_mac_sync);
     (*bridge)->query_mac_sync = NULL;
+
+    netmodel_closeQuery((*bridge)->query_ip_sync);
+    (*bridge)->query_ip_sync = NULL;
 
     amxs_sync_ctx_delete(&(*bridge)->sync_ctx);
 

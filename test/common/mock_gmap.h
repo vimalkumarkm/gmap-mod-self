@@ -108,6 +108,37 @@ void mock_gmap_clear();
 bool __wrap_gmap_device_setActive(const char* key, bool value);
 void mock_gmap_expect_setActive(const char* expect_key, bool expect_value, bool return_value);
 
+amxd_status_t __wrap_gmap_ip_device_add_address(const char* key, uint32_t family, const char* address,
+                                                const char* scope, const char* status_value, const char* address_source, bool reserved);
+
+void mock_gmap_expect_ip_device_add_address(const char* key, uint32_t family, const char* address,
+                                            const char* scope, const char* status_value, const char* address_source, bool reserved,
+                                            amxd_status_t return_value);
+amxd_status_t __wrap_gmap_ip_device_set_address(const char* key, uint32_t family,
+                                                const char* address, const char* scope, const char* status_value, const char* address_source,
+                                                bool reserved);
+
+void mock_gmap_expect_ip_device_set_address(const char* key, uint32_t family, const char* address,
+                                            const char* scope, const char* status_value, const char* address_source, bool reserved,
+                                            amxd_status_t return_value);
+
+amxd_status_t __wrap_gmap_ip_device_get_address(const char* key, uint32_t family,
+                                                const char* address, amxc_var_t* const ret_object);
+
+void mock_gmap_expect_ip_device_get_address(const char* key, uint32_t family,
+                                            const char* address, amxc_var_t* const ret_object);
+
+amxd_status_t __wrap_gmap_ip_device_get_addresses(const char* key, amxc_var_t* target_addresses);
+
+/**
+ *
+ * @param gmap_addresses_json_file filename containing data in format `{ip1 => { key: value, ...}, ip2 => { ... }, ...}`.
+ */
+void mock_gmap_ip_device_get_addresses(const char* key, const char* gmap_addresses_json_file);
+
+amxd_status_t __wrap_gmap_ip_device_delete_address(const char* key, uint32_t family, const char* address);
+
+void mock_gmap_ip_device_delete_address(const char* key, uint32_t family, const char* address);
 
 #endif
 
