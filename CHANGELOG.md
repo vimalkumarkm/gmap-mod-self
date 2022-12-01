@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.0 - 2022-12-01(10:20:08 +0000)
+
+### Other
+
+- Sync bridge IP from netmodel + add 'bridge' tag
+
 ## Release v1.0.2 - 2022-08-30(10:15:17 +0000)
 
 ### Other
