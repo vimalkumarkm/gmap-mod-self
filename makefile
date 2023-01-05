@@ -31,12 +31,13 @@ clean:
 install: all
 	$(INSTALL) -D -p -m 0644 odl/gmap-mod-self.odl $(DEST)/etc/amx/gmap-client/modules/gmap-mod-self.odl
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
-	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/gmap-client/modules/$(COMPONENT).so
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/gmap-client/modules/$(COMPONENT).so
 
 package: all
 	$(INSTALL) -D -p -m 0644 odl/gmap-mod-self.odl $(PKGDIR)/etc/amx/gmap-client/modules/gmap-mod-self.odl
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
+	ln -sfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/gmap-client/modules/$(COMPONENT).so
 	cd $(PKGDIR) && $(TAR) -czvf ../$(COMPONENT)-$(VERSION).tar.gz .
 	cp $(PKGDIR)../$(COMPONENT)-$(VERSION).tar.gz .

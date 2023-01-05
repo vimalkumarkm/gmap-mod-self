@@ -4,7 +4,7 @@
     name = "gmap-mod-self";
 
     // amxo parser config-options
-    import-dbg = true;
+    import-dbg = false;
 
     // SAHTRACE
     sahtrace = {
