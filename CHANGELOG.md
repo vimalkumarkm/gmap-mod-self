@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.2.1 - 2023-01-10(10:01:45 +0000)
+
+### Fixes
+
+- Use search path in requires statement for instance object
+
 ## Release v1.2.0 - 2023-01-05(11:54:58 +0000)
 
 ### New
