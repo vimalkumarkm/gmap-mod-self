@@ -41,7 +41,7 @@ m4_ifelse(CONFIG_SAH_SERVICES_GMAP_SELF_DEVTYPE_WIFIREPEATER,y,`
 import "${name}.so" as "${name}";
 #include "mod_sahtrace.odl";
 
-requires "NetModel.Intf.ip-loopback.";
+requires "NetModel.Intf.[Alias=='ip-loopback'].";
 requires "Devices.Device.";
 
 %define {
