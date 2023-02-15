@@ -99,7 +99,7 @@ void test_gmap_self_bridge_new__normal_case(UNUSED void** state) {
 
     // EXPECT the device in gmap to be created, with correct name, flags
     mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
-    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface bridge ipv4 ipv6", false, NULL, true);
+    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac interface bridge ipv4 ipv6", false, NULL, true);
 
     // EXPECT "Active" field of device to be set
     mock_gmap_expect_setActive("bridge-lan_bridge", true, true);
@@ -135,7 +135,7 @@ void test_gmap_self_bridge_new__mac_is_late(UNUSED void** state) {
     mock_netmodel_expect_openQuery_getParameters("bridge-lan_bridge", "MACAddress", NULL, "up", &mac_query);
     mock_netmodel_expect_openQuery_getAddrs("bridge-lan_bridge", NULL, "up", &ip_query);
     mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
-    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface bridge ipv4 ipv6", false, NULL, true);
+    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac interface bridge ipv4 ipv6", false, NULL, true);
     mock_gmap_expect_setActive("bridge-lan_bridge", true, true);
     mock_gmap_expect_setLink("superDuperHGW", "bridge-lan_bridge", NULL, true);
     ok = gmap_self_bridge_new(&bridge, selfdev, "bridge-lan_bridge");
@@ -165,7 +165,7 @@ void test_gmap_self_bridge__mac_changes(UNUSED void** state) {
     mock_netmodel_expect_openQuery_getParameters("bridge-lan_bridge", "MACAddress", NULL, "up", &mac_query);
     mock_netmodel_expect_openQuery_getAddrs("bridge-lan_bridge", NULL, "up", &ip_query);
     mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
-    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface bridge ipv4 ipv6", false, NULL, true);
+    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac interface bridge ipv4 ipv6", false, NULL, true);
     mock_gmap_expect_setActive("bridge-lan_bridge", true, true);
     mock_gmap_expect_setLink("superDuperHGW", "bridge-lan_bridge", NULL, true);
     ok = gmap_self_bridge_new(&bridge, selfdev, "bridge-lan_bridge");
@@ -201,7 +201,7 @@ void test_gmap_self_bridge_new__device_creation_failure(UNUSED void** state) {
     test_setup_parse_odl("../common/data/netmodel-data.odl");
 
     // EXPECT the device in gmap creation will fail
-    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface bridge ipv4 ipv6", false, NULL, false);
+    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac interface bridge ipv4 ipv6", false, NULL, false);
 
     // WHEN creating a new bridge
     ok = gmap_self_bridge_new(&bridge, selfdev, "bridge-lan_bridge");
@@ -232,7 +232,7 @@ void test_gmap_self_bridge_new__bridge_has_ip(UNUSED void** state) {
     mock_gmap_expect_ip_device_add_address("bridge-lan_bridge", AF_INET, "192.168.1.1", "global", "reachable", "self", true, amxd_status_ok);
     mock_gmap_expect_ip_device_add_address("bridge-lan_bridge", AF_INET6, "fe80::211:11ff:fe01:2401", "link", "reachable", "self", true, amxd_status_ok);
     // (unrelated things that also happen):
-    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface bridge ipv4 ipv6", false, NULL, true);
+    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac interface bridge ipv4 ipv6", false, NULL, true);
     mock_gmap_expect_setActive("bridge-lan_bridge", true, true);
     mock_gmap_expect_setLink("superDuperHGW", "bridge-lan_bridge", NULL, true);
 
@@ -260,7 +260,7 @@ static void s_new_bridge(gmap_self_bridge_t** bridge, gmap_self_selfdev_t** self
 
     // device created:
     mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
-    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac nemo interface bridge ipv4 ipv6", false, NULL, true);
+    mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan mac interface bridge ipv4 ipv6", false, NULL, true);
 
     // active set:
     mock_gmap_expect_setActive("bridge-lan_bridge", true, true);
