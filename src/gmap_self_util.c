@@ -76,6 +76,8 @@
 #include <string.h>
 
 #define ME "util"
+#define ACTIVE_SOURCE_FROM_NETMODEL "mod-self-from-netmodel"
+#define ACTIVE_PRIORITY 100
 
 /**
  * Converts a path like "NetModel.Intf.lan." to "NetModel.Intf.4.".
@@ -173,7 +175,7 @@ amxs_status_t gmap_self_util_active_sync_action_cb(UNUSED const amxs_sync_entry_
     bool active = GETP_BOOL(data, "parameters.Active");
     char* name = s_name_from_gmap_path(path);
 
-    ok = gmap_device_setActive(name, active);
+    ok = gmap_device_setActive(name, active, ACTIVE_SOURCE_FROM_NETMODEL, ACTIVE_PRIORITY);
     if(!ok) {
         SAH_TRACEZ_ERROR(ME, "Error setting Active of '%s' to %d", name, active);
     }

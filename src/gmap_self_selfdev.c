@@ -69,6 +69,8 @@
 #include <string.h>
 
 #define ME "selfDev"
+#define ACTIVE_SOURCE "gmap-mod-self"
+#define ACTIVE_PRIORITY 100
 
 struct gmap_self_selfdev {
     /** never null/empty */
@@ -149,7 +151,7 @@ static bool s_start(gmap_self_selfdev_t* selfdev, gmap_self_selfdev_devtype_e de
     when_false_trace(ok, exit, ERROR, "Failed to create selfdev '%s'", selfdev->name);
     SAH_TRACEZ_INFO(ME, "Created selfdev '%s'", selfdev->name);
 
-    ok = gmap_device_setActive(selfdev->name, true);
+    ok = gmap_device_setActive(selfdev->name, true, ACTIVE_SOURCE, ACTIVE_PRIORITY);
     if(!ok) {
         SAH_TRACEZ_ERROR(ME, "Error setting Active of '%s'", selfdev->name);
     }
