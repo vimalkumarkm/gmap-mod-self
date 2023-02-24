@@ -8,7 +8,7 @@
 
     // SAHTRACE
     sahtrace = {
-        type = "stdout",
+        type = "syslog",
         level = 500
     };
     trace-zones =  [ "gmap-self", "gmap-self-calls", "gmap-self-main" ];
