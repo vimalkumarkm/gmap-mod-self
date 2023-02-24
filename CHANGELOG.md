@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.3.0 - 2023-02-24(11:42:42 +0000)
+
+### Other
+
+- Fix no logging when running standalone
+
 ## Release v1.2.3 - 2023-02-23(10:56:11 +0000)
 
 ### Other
