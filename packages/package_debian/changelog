@@ -1,3 +1,9 @@
+gmap-mod-self (1.3.1) unstable; urgency=medium
+
+  * Removed deprecated odl keywords in tests
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 17 Apr 2023 09:09:41 +0000
+
 gmap-mod-self (1.3.0) unstable; urgency=medium
 
   * Fix no logging when running standalone
