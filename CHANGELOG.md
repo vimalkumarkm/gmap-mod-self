@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.3.2 - 2023-06-02(09:00:29 +0000)
+
+### Other
+
+- [gmap] MaxDevices implementation doesnt differentiate between devices and interfaces
+
 ## Release v1.3.1 - 2023-04-17(09:09:41 +0000)
 
 ### Other
