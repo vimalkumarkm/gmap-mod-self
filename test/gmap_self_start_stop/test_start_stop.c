@@ -87,7 +87,7 @@ void test_can_start_and_stop_plugin(UNUSED void** state) {
     will_return(__wrap_netmodel_initialize, true);
 
     // EXPECTED selfdev device to be created
-    mock_gmap_expect_createDevice("self", "gmap-self", "self physical hgw", true, NULL, true);
+    mock_gmap_expect_createDevice("self", "gmap-self", "self protected physical hgw", true, NULL, true);
     mock_gmap_expect_setActive("self", true, true);
     mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &netmodel_query);
 
@@ -111,7 +111,7 @@ void test_start_fails_when_create_device_fails(UNUSED void** state) {
     will_return(__wrap_netmodel_initialize, true);
 
     // EXPECT device creation to fail
-    mock_gmap_expect_createDevice("self", "gmap-self", "self physical hgw", true, NULL, false);
+    mock_gmap_expect_createDevice("self", "gmap-self", "self protected physical hgw", true, NULL, false);
 
     // WHEN starting
     ret = _gmap_self_main(AMXO_START, test_setup_dm(), test_setup_parser());
@@ -130,7 +130,7 @@ void test_selfdev_name_is_taken_from_config_option(UNUSED void** state) {
     amxc_var_add_key(cstring_t, &test_setup_parser()->config, "gmap-mod-self_selfdev-name", "TEST-HGW-NAME");
 
     // EXPECT the self-device to be created with that non-standard name
-    mock_gmap_expect_createDevice("TEST-HGW-NAME", "gmap-self", "self physical hgw", true, NULL, true);
+    mock_gmap_expect_createDevice("TEST-HGW-NAME", "gmap-self", "self protected physical hgw", true, NULL, true);
     mock_gmap_expect_setActive("TEST-HGW-NAME", true, true);
 
     mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &netmodel_query);
@@ -150,7 +150,7 @@ void test_selfdev_devtype_is_taken_from_config_option(UNUSED void** state) {
     amxc_var_add_key(cstring_t, &test_setup_parser()->config, "gmap-mod-self_devtype", "wifirepeater");
 
     // EXPECT the self-device to be created without "hgw" tag
-    mock_gmap_expect_createDevice("self", "gmap-self", "self physical", true, NULL, true);
+    mock_gmap_expect_createDevice("self", "gmap-self", "self protected physical", true, NULL, true);
     mock_gmap_expect_setActive("self", true, true);
 
     mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &netmodel_query);

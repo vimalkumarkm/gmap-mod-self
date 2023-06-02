@@ -121,7 +121,7 @@ bool gmap_self_eth_new(gmap_self_eth_t** eth, gmap_self_bridge_t* bridge, const 
     when_null_trace((*eth)->name, error, ERROR, "Out of mem");
 
     // Create:
-    ok = gmap_devices_createDevice(name, "gmap-self", "self lan mac eth interface", false, NULL);
+    ok = gmap_devices_createDevice(name, "gmap-self", "self lan protected mac eth interface", false, NULL);
     when_false_trace(ok, error, ERROR, "Failed to create eth '%s'", name);
     SAH_TRACEZ_INFO(ME, "Created eth '%s'", name);
 

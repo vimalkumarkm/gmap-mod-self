@@ -42,6 +42,3 @@ INITDIR ?= /etc/init.d
 ACLDIR ?= /etc/acl
 DOCDIR ?= $(PREFIX)share/doc/gmap-mod-self
 PROCMONDIR ?= $(PREFIX)lib/processmonitor/scripts
-
-# default config options
-CONFIG_SAH_SERVICES_GMAP_SELF_DEVTYPE_WIFIREPEATER ?= n

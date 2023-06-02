@@ -84,7 +84,7 @@ void test_gmap_self_selfdev_create__normal_case(UNUSED void** state) {
     test_setup_parse_odl("../common/data/deviceinfo.odl");
 
     // EXPECT gmap device creation will happen with correct key, disco-source and tags
-    mock_gmap_expect_createDevice("my_selfdev_name", "gmap-self", "self physical hgw", true, NULL, true);
+    mock_gmap_expect_createDevice("my_selfdev_name", "gmap-self", "self protected physical hgw", true, NULL, true);
 
     // EXPECT device will be set as active
     mock_gmap_expect_setActive("my_selfdev_name", true, true);
@@ -114,7 +114,7 @@ void test_gmap_self_selfdev_create__repeater(UNUSED void** state) {
     test_setup_parse_odl("../common/data/deviceinfo.odl");
 
     // EXPECT gmap device creation will happen without "hgw" tag
-    mock_gmap_expect_createDevice("selfbox", "gmap-self", "self physical", true, NULL, true);
+    mock_gmap_expect_createDevice("selfbox", "gmap-self", "self protected physical", true, NULL, true);
 
     // EXPECT device will be set as active
     mock_gmap_expect_setActive("selfbox", true, true);
@@ -144,7 +144,7 @@ void test_gmap_self_selfdev_create__fail_device_creation(UNUSED void** state) {
     test_setup_parse_odl("../common/data/deviceinfo.odl");
 
     // EXPECT gmap device creation will fail
-    mock_gmap_expect_createDevice("my_selfdev_name", "gmap-self", "self physical hgw", true, NULL, false);
+    mock_gmap_expect_createDevice("my_selfdev_name", "gmap-self", "self protected physical hgw", true, NULL, false);
 
     // WHEN creating a selfdev
     ok = gmap_self_selfdev_new(&selfdev, "my_selfdev_name", GMAP_SELF_SELFDEV_DEVTYPE_HGW);

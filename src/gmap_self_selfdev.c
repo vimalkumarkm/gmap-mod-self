@@ -127,9 +127,9 @@ exit:
 static const char* s_get_flags(gmap_self_selfdev_devtype_e devtype) {
     switch(devtype) {
     case GMAP_SELF_SELFDEV_DEVTYPE_HGW:
-        return "self physical hgw";
+        return "self protected physical hgw";
     case GMAP_SELF_SELFDEV_DEVTYPE_WIFIREPEATER:
-        return "self physical";
+        return "self protected physical";
     case GMAP_SELF_SELFDEV_DEVTYPE_INVALID:
     case GMAP_SELF_SELFDEV_DEVTYPE_MAX:
         SAH_TRACEZ_ERROR(ME, "Invalid devtype");

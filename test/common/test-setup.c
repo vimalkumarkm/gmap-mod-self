@@ -246,7 +246,7 @@ gmap_self_selfdev_t* test_setup_create_selfdev(void) {
     gmap_self_selfdev_t* selfdev = NULL;
     bool ok = false;
 
-    mock_gmap_expect_createDevice("superDuperHGW", "gmap-self", "self physical hgw", true, NULL, true);
+    mock_gmap_expect_createDevice("superDuperHGW", "gmap-self", "self protected physical hgw", true, NULL, true);
     mock_gmap_expect_setActive("superDuperHGW", true, true);
     ok = gmap_self_selfdev_new(&selfdev, "superDuperHGW", GMAP_SELF_SELFDEV_DEVTYPE_HGW);
     assert_true(ok);

@@ -100,7 +100,7 @@ void test_gmap_self_eth_new__normal_case(UNUSED void** state) {
     mock_netmodel_expect_openQuery_getParameters("ethIntf-ETH1", "MACAddress", NULL, "up", &mac_query);
     s_create_netmodel_eth_dev();
     // EXPECT the ethernet port device in gmap to be created, with correct name, flags
-    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan mac eth interface", false, NULL, true);
+    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", false, NULL, true);
 
     // EXPECT "Active" field of device to be set
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
@@ -133,7 +133,7 @@ void test_gmap_self_eth_new__create_dev_failed(UNUSED void** state) {
     s_create_netmodel_eth_dev();
 
     // EXPECT the ethernet port gmap device creation to fail
-    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan mac eth interface", false, NULL, false);
+    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", false, NULL, false);
 
     // WHEN asking to create the device in gmap
     ok = gmap_self_eth_new(&eth, bridge, "ethIntf-ETH1");
@@ -155,7 +155,7 @@ void test_gmap_self_eth_set_bridge__replace(UNUSED void** state) {
     gmap_self_bridge_t* bridge2 = (gmap_self_bridge_t*) &mock_bridge2;
     // GIVEN an ethernet port
     s_create_netmodel_eth_dev();
-    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan mac eth interface", false, NULL, true);
+    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", false, NULL, true);
     mock_gmap_expect_setLink("bridge1", "ethIntf-ETH1", NULL, true);
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
     mock_netmodel_expect_openQuery_getParameters("ethIntf-ETH1", "MACAddress", NULL, "up", &mac_query);
@@ -183,7 +183,7 @@ void test_gmap_self_eth_set_bridge__unlink(UNUSED void** state) {
     gmap_self_bridge_t* bridge1 = (gmap_self_bridge_t*) &mock_bridge1;
     // GIVEN an ethernet port
     s_create_netmodel_eth_dev();
-    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan mac eth interface", false, NULL, true);
+    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", false, NULL, true);
     mock_gmap_expect_setLink("bridge1", "ethIntf-ETH1", NULL, true);
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
     mock_netmodel_expect_openQuery_getParameters("ethIntf-ETH1", "MACAddress", NULL, "up", &mac_query);
@@ -212,7 +212,7 @@ void test_gmap_self_eth_set_bridge__first_bridge(UNUSED void** state) {
     gmap_self_bridge_t* bridge1 = (gmap_self_bridge_t*) &mock_bridge1;
     // eth port without bridge:
     s_create_netmodel_eth_dev();
-    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan mac eth interface", false, NULL, true);
+    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", false, NULL, true);
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
     mock_netmodel_expect_openQuery_getParameters("ethIntf-ETH1", "MACAddress", NULL, "up", &mac_query);
     ok = gmap_self_eth_new(&eth, NULL, "ethIntf-ETH1");
@@ -238,7 +238,7 @@ void test_gmap_self_eth_set_bridge__no_op_no_bridge(UNUSED void** state) {
     // GIVEN an ethernet port without bridge
     // eth port without bridge:
     s_create_netmodel_eth_dev();
-    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan mac eth interface", false, NULL, true);
+    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", false, NULL, true);
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
     mock_netmodel_expect_openQuery_getParameters("ethIntf-ETH1", "MACAddress", NULL, "up", &mac_query);
     ok = gmap_self_eth_new(&eth, NULL, "ethIntf-ETH1");
@@ -262,7 +262,7 @@ void test_gmap_self_eth_set_bridge__no_op_bridge(UNUSED void** state) {
     gmap_self_bridge_t* bridge1 = (gmap_self_bridge_t*) &mock_bridge1;
     // GIVEN an ethernet port with a bridge
     s_create_netmodel_eth_dev();
-    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan mac eth interface", false, NULL, true);
+    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", false, NULL, true);
     mock_gmap_expect_setLink("bridge1", "ethIntf-ETH1", NULL, true);
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
     mock_netmodel_expect_openQuery_getParameters("ethIntf-ETH1", "MACAddress", NULL, "up", &mac_query);
@@ -285,7 +285,7 @@ void test_gmap_self_eth_delete_it(UNUSED void** state) {
     mock_netmodel_query_t mac_query = {0 };
     amxc_htable_t htable;
     amxc_htable_init(&htable, 0);
-    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan mac eth interface", false, NULL, true);
+    mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", false, NULL, true);
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
     mock_netmodel_expect_openQuery_getParameters("ethIntf-ETH1", "MACAddress", NULL, "up", &mac_query);
     gmap_self_eth_new(&eth, NULL, "ethIntf-ETH1");

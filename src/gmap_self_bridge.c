@@ -226,7 +226,7 @@ static bool s_start(gmap_self_bridge_t* bridge, gmap_self_selfdev_t* selfdev) {
     const char* name = gmap_self_bridge_name(bridge);
 
     // Create gmap dev:
-    ok = gmap_devices_createDevice(name, "gmap-self", "self lan mac interface bridge ipv4 ipv6", false, NULL);
+    ok = gmap_devices_createDevice(name, "gmap-self", "self lan protected mac interface bridge ipv4 ipv6", false, NULL);
     when_false_trace(ok, error, ERROR, "Failed to create bridge '%s'", name);
     SAH_TRACEZ_INFO(ME, "Created bridge '%s'", name);
 
