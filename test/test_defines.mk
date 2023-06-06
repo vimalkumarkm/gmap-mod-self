@@ -23,7 +23,8 @@ LDFLAGS += -fkeep-inline-functions -fkeep-static-functions \
 		   $(shell pkg-config --libs cmocka) \
 		   -lamxc -lamxj -lamxp -lamxd -lamxo -lamxb -lamxs \
 		   -lgmap-client -lsahtrace -lnetmodel \
-		   -ldl -lpthread
+		   -ldl -lpthread \
+		   -lamxut \
 
 WRAP_FUNC=-Wl,--wrap=
 
@@ -41,7 +42,6 @@ MOCK_WRAP += gmap_devices_setLink \
              gmap_ip_device_get_address \
              gmap_ip_device_get_addresses \
              gmap_ip_device_delete_address \
-             amxb_be_who_has \
              netmodel_getParameters \
              netmodel_luckyIntf \
              netmodel_getIntfs \

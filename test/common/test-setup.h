@@ -86,11 +86,8 @@ void test_setup_parse_odl(const char* odl_file_name);
 amxo_parser_t* test_setup_parser(void);
 amxd_dm_t* test_setup_dm(void);
 amxb_bus_ctx_t* test_setup_bus_ctx(void);
-void test_setup_destroy_bus_ctx(void);
 
 gmap_self_selfdev_t* test_setup_create_selfdev(void);
-
-amxb_bus_ctx_t* __wrap_amxb_be_who_has(const char* object_path);
 
 #endif // __COMMON_MOCK_H__
 

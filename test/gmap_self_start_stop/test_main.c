@@ -65,6 +65,7 @@
 
 #include "test_start_stop.h"
 #include "../common/test-setup.h"
+#include <amxut/amxut_bus.h>
 
 int main(void) {
     const struct CMUnitTest tests[] = {
@@ -73,7 +74,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_selfdev_name_is_taken_from_config_option, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_selfdev_devtype_is_taken_from_config_option, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_entry_point_ignores_unhandled_reasons, test_setup, test_teardown),
-        cmocka_unit_test_setup_teardown(test_fails_to_start_when_no_devices_object_found, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_fails_to_start_when_no_devices_object_found, amxut_bus_setup, amxut_bus_teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

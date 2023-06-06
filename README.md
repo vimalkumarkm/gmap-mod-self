@@ -157,7 +157,22 @@ sudo dpkg -i ~/amx/gmap/applications/gmap-mod-self/gmap-mod-self-<VERSION>.deb
 
 #### Prerequisites
 
-No extra components are needed for testing `gmap-mod-self`.
+Install [libamxut](https://gitlab.com/prpl-foundation/components/ambiorix/tools/libraries/libamxut)
+and [amxb_dummy](https://gitlab.com/prpl-foundation/components/ambiorix/modules/amxb_backends/amxb_dummy)
+
+```bash
+git clone git@gitlab.com:prpl-foundation/components/ambiorix/tools/libraries/libamxut.git
+cd libamxut
+make
+sudo -E make install
+cd ..
+
+git clone git@gitlab.com:prpl-foundation/components/ambiorix/modules/amxb_backends/amxb_dummy.git
+cd amxb_dummy
+make
+sudo -E make install
+cd ..
+```
 
 #### Run tests
 

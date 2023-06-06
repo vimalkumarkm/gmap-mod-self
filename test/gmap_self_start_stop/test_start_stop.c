@@ -168,9 +168,7 @@ void test_entry_point_ignores_unhandled_reasons(UNUSED void** state) {
 void test_fails_to_start_when_no_devices_object_found(UNUSED void** state) {
     int ret = -1;
 
-    // GIVEN that there is no bus
-    test_setup_destroy_bus_ctx();
-
+    // GIVEN that there is no "Devices." (the test-setup function did not create that object)
 
     // WHEN starting
     ret = _gmap_self_main(AMXO_START, test_setup_dm(), test_setup_parser());

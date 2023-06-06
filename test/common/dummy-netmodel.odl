@@ -12,13 +12,6 @@
             
             string Flags;
 
-            void setFlag(%in %mandatory ssv_string flag,
-                         %in string condition ="",
-                         %in string traverse = "this");
-
-            void clearFlag(%in %mandatory ssv_string flag,
-                           %in string condition = "",
-                           %in string traverse = "this");
             object LLIntf[] {
                 %read-only string Name;
             }

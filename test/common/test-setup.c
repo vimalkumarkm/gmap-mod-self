@@ -68,7 +68,7 @@
 #include <stdarg.h>
 #include <cmocka.h>
 
-#include "../common/dummy_backend.h"
+#include <amxut/amxut_bus.h>
 #include "mock_gmap.h"
 #include "mock_netmodel.h"
 
@@ -89,35 +89,22 @@
 #include <gmap/gmap.h>
 #include <gmap/gmap_devices_flags.h>
 
-static amxd_dm_t dm;
-static amxo_parser_t parser;
-static amxb_bus_ctx_t* bus_ctx = NULL;
-
 #define DUMMY_TEST_ODL "../common/dummy.odl"
 
 amxo_parser_t* test_setup_parser(void) {
-    return &parser;
+    return amxut_bus_parser();
 }
 
 amxd_dm_t* test_setup_dm(void) {
-    return &dm;
+    return amxut_bus_dm();
 }
 
 amxb_bus_ctx_t* test_setup_bus_ctx(void) {
-    return bus_ctx;
-}
-
-void test_setup_destroy_bus_ctx(void) {
-    amxb_disconnect(bus_ctx);
-    amxb_free(&bus_ctx);
+    return amxut_bus_ctx();
 }
 
 void handle_events(void) {
-    printf("Handling events ");
-    while(amxp_signal_read() == 0) {
-        printf(".");
-    }
-    printf("\n");
+    amxut_bus_handle_events();
 }
 
 /** note: also works for name-based paths, not just index-based */
@@ -179,11 +166,6 @@ void assert_dm_str(const char* path, const char* parameter, const char* expected
     amxc_var_delete(&var);
 }
 
-
-amxb_bus_ctx_t* __wrap_amxb_be_who_has(UNUSED const char* object_path) {
-    return test_setup_bus_ctx();
-}
-
 void test_setup_parse_odl(const char* odl_file_name) {
     amxd_object_t* root_obj = amxd_dm_get_root(test_setup_dm());
     if(0 != amxo_parser_parse_file(test_setup_parser(), odl_file_name, root_obj)) {
@@ -191,51 +173,24 @@ void test_setup_parse_odl(const char* odl_file_name) {
     }
 }
 
-int test_setup(UNUSED void** state) {
-    // Enable error printing. Only has effect if you also enable it at compile time:
-    //   make clean && CFLAGS="-DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500" make -C test
-    sahTraceOpen("test", TRACE_TYPE_STDERR);
-    sahTraceSetLevel(TRACE_LEVEL_ERROR);
-    sahTraceSetTimeFormat(TRACE_TIME_APP_SECONDS);
-
-    assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
-    assert_int_equal(amxo_parser_init(&parser), 0);
-
-    assert_int_equal(test_register_dummy_be(), 0);
-
-    amxo_resolver_ftab_add(&parser, "status", AMXO_FUNC(dummy_function));
-    amxo_resolver_ftab_add(&parser, "_get", AMXO_FUNC(dummy_function));
+int test_setup(void** state) {
+    amxut_bus_setup(state);
 
     test_setup_parse_odl(DUMMY_TEST_ODL);
 
-    amxp_sigmngr_add_signal(NULL, "connection-added");
-    amxp_sigmngr_add_signal(NULL, "listen-added");
-    amxp_sigmngr_add_signal(NULL, "connection-deleted");
-
-    // Create dummy/fake bus connections
-    assert_int_equal(amxb_connect(&bus_ctx, "dummy:/tmp/dummy.sock"), 0);
-    amxo_connection_add(&parser, amxb_get_fd(bus_ctx), connection_read, "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx);
-    // Register data model
-    amxb_register(bus_ctx, &dm);
-
     mock_gmap_clear();
 
-    _dummy_main(0, &dm, &parser);
+    _dummy_main(0, amxut_bus_dm(), amxut_bus_parser());
 
     handle_events();
 
     return 0;
 }
 
-int test_teardown(UNUSED void** state) {
-    _dummy_main(1, &dm, &parser);
+int test_teardown(void** state) {
+    _dummy_main(1, amxut_bus_dm(), amxut_bus_parser());
 
-    test_setup_destroy_bus_ctx();
-
-    amxo_parser_clean(&parser);
-    amxd_dm_clean(&dm);
-
-    test_unregister_dummy_be();
+    amxut_bus_teardown(state);
 
     mock_gmap_clear();
 

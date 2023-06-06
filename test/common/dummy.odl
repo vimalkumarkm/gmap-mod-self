@@ -5,12 +5,6 @@
 }
 
 %define {
-    object network {
-        object device {
-            htable status();
-        }
-    }
-
     object DeviceInfo {
         %read-only csv_string DeviceCategory;
         %read-only string Manufacturer;
