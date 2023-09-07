@@ -43,6 +43,7 @@ import "${name}.so" as "${name}";
 
 requires "NetModel.Intf.[Alias=='ip-loopback'].";
 requires "Devices.Device.";
+requires "DeviceInfo.";
 
 %define {
     entry-point gmap-mod-self.gmap_self_main;

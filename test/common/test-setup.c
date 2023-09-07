@@ -190,6 +190,7 @@ int test_setup(void** state) {
 int test_teardown(void** state) {
     _dummy_main(1, amxut_bus_dm(), amxut_bus_parser());
 
+    amxut_bus_handle_events();
     amxut_bus_teardown(state);
 
     mock_gmap_clear();
