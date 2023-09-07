@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.4.1 - 2023-09-07(13:56:49 +0000)
+
+### Other
+
+- [amx][gmap] segfault of (module loaded by) gmap-client
+
 ## Release v1.4.0 - 2023-06-06(09:36:49 +0000)
 
 ### Other
