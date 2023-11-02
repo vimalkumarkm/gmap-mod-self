@@ -67,6 +67,8 @@
 #include <debug/sahtrace_macros.h>
 #include <netmodel/common_api.h>
 #include <gmap/gmap_devices.h>
+#include <gmap/extensions/ip/gmap_ext_ipaddress.h>
+#include <gmap/extensions/ip/gmap_ext_ip_devices.h>
 #include <malloc.h>
 #include <string.h>
 #include <sys/socket.h>
