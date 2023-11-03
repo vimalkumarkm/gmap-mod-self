@@ -1,3 +1,9 @@
+gmap-mod-self (1.4.3) unstable; urgency=medium
+
+  * Fix gmap-mod-self dependencies
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 03 Nov 2023 12:39:15 +0000
+
 gmap-mod-self (1.4.2) unstable; urgency=medium
 
   * [amx][gmap] move non-generic functions out of lib_gmap-client

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.4.3 - 2023-11-03(12:39:15 +0000)
+
+### Other
+
+- Fix gmap-mod-self dependencies
+
 ## Release v1.4.2 - 2023-11-02(10:49:15 +0000)
 
 ### Other
