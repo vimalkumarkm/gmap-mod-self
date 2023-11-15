@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.4.4 - 2023-11-15(16:56:30 +0000)
+
+### Other
+
+- Create wifi vaps in gmap-mod-self
+
 ## Release v1.4.3 - 2023-11-03(12:39:15 +0000)
 
 ### Other

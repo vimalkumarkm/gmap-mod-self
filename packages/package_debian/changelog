@@ -1,3 +1,9 @@
+gmap-mod-self (1.4.4) unstable; urgency=medium
+
+  * Create wifi vaps in gmap-mod-self
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 15 Nov 2023 16:56:31 +0000
+
 gmap-mod-self (1.4.3) unstable; urgency=medium
 
   * Fix gmap-mod-self dependencies
