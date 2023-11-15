@@ -82,6 +82,8 @@ typedef struct {
     int32_t deletion_count;
     /** bridge expected on creation of port, or value after changing bridge */
     mock_gmap_self_bridge_t* bridge;
+    /** whether the interface is a vap, not an ethernet port */
+    bool is_wifi;
 
     void* let_valgrind_find_leaks;
 } mock_gmap_self_eth_t;

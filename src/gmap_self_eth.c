@@ -75,10 +75,9 @@
 
 #define ME "eth"
 
-
-static bool s_start_sync_params(gmap_self_eth_t* eth) {
+static bool s_start_sync_params(gmap_self_eth_t* eth, bool is_wifi) {
     bool retval = false;
-    bool ok = false;
+    bool ok = true;
     amxs_status_t status = amxs_status_unknown_error;
     amxs_sync_object_t* sync_obj = NULL;
     char* netmodel_path = gmap_self_util_get_netmodel_root_path();
@@ -91,8 +90,10 @@ static bool s_start_sync_params(gmap_self_eth_t* eth) {
 
     status = amxs_sync_object_add_new_param(sync_obj, "Status", "Active", 0, amxs_sync_param_copy_trans_cb, gmap_self_util_active_sync_action_cb, NULL);
     when_failed_trace(status, exit, ERROR, "Failed add param sync Status->Active on '%s'", eth_name);
-    ok = gmap_self_util_sync_obj_add(sync_obj, "CurrentBitRate", NULL);
-    ok &= gmap_self_util_sync_obj_add(sync_obj, "MaxBitRateEnabled", "MaxBitRateSupported");
+    if(!is_wifi) {
+        ok &= gmap_self_util_sync_obj_add(sync_obj, "CurrentBitRate", NULL);
+        ok &= gmap_self_util_sync_obj_add(sync_obj, "MaxBitRateEnabled", "MaxBitRateSupported");
+    }
     ok &= gmap_self_util_sync_obj_add(sync_obj, "NetDevIndex", NULL);
     ok &= gmap_self_util_sync_obj_add(sync_obj, "NetDevName", NULL);
     when_false_trace(ok, exit, ERROR, "Failed add sync param(s) on '%s'", eth_name);
@@ -111,7 +112,11 @@ exit:
 }
 
 bool gmap_self_eth_new(gmap_self_eth_t** eth, gmap_self_bridge_t* bridge, const char* name) {
+    amxc_string_t tags;
     bool ok = false;
+    int status = -1;
+    bool is_wifi = false;
+    amxc_string_init(&tags, 32);
     when_null_trace(eth, error, ERROR, "NULL");
     when_str_empty_trace(name, error, ERROR, "Invalid argument");
 
@@ -120,8 +125,13 @@ bool gmap_self_eth_new(gmap_self_eth_t** eth, gmap_self_bridge_t* bridge, const 
     (*eth)->name = strdup(name);
     when_null_trace((*eth)->name, error, ERROR, "Out of mem");
 
+    is_wifi = netmodel_hasFlag(name, "ssid", NULL, netmodel_traverse_this);
+
+    status = amxc_string_setf(&tags, "self lan protected mac %s interface", is_wifi ? "wifi vap" : "eth");
+    when_failed_trace(status, error, ERROR, "Out of mem");
+
     // Create:
-    ok = gmap_devices_createDevice(name, "gmap-self", "self lan protected mac eth interface", false, NULL);
+    ok = gmap_devices_createDevice(name, "gmap-self", amxc_string_get(&tags, 0), false, NULL);
     when_false_trace(ok, error, ERROR, "Failed to create eth '%s'", name);
     SAH_TRACEZ_INFO(ME, "Created eth '%s'", name);
 
@@ -131,11 +141,13 @@ bool gmap_self_eth_new(gmap_self_eth_t** eth, gmap_self_bridge_t* bridge, const 
     }
 
     // Start sync:
-    ok = s_start_sync_params(*eth);
+    ok = s_start_sync_params(*eth, is_wifi);
     when_false_trace(ok, error, ERROR, "Error setting up param sync for %s", name);
 
+    amxc_string_clean(&tags);
     return true;
 error:
+    amxc_string_clean(&tags);
     gmap_self_eth_delete(eth);
     return false;
 }

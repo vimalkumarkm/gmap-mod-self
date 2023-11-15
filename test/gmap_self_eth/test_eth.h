@@ -64,6 +64,7 @@
 #define __TEST_ETHS_H__
 
 void test_gmap_self_eth_new__normal_case(void** state);
+void test_gmap_self_eth_new__vap(void** state);
 void test_gmap_self_eth_new__create_dev_failed(void** state);
 void test_gmap_self_eth_set_bridge__replace(void** state);
 void test_gmap_self_eth_set_bridge__unlink(void** state);

@@ -67,9 +67,9 @@ extern "C" {
 
 
 /**
- * @file ethernet port creation in gmap and syncing its fields.
+ * @file ethernet port and wifi vap creation in gmap and syncing its fields.
  *
- * In gmap's topology, an ethernet port is considered a device in the topology.
+ * In gmap's topology, an ethernet port and wifi vap is considered a device in the topology.
  * This file is responsible for creating such devices in the topology.
  */
 

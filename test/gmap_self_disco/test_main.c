@@ -75,6 +75,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_gmap_self_disco_appear_bridge_fail_create, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_disco_disappear_bridge, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_disco_appear_eth, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_disco_appear_vap, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_disco_eth_from_start, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_disco_move_eth_first_remove_received, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_disco_move_eth_first_add_received, test_setup, test_teardown),

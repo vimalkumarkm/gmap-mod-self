@@ -101,14 +101,14 @@ void test_gmap_self_disco_appear_bridge(UNUSED void** state) {
 
     // EXPECT a new bridge to be created
     mock_gmap_self_bridge_expect_new(&bridge1);
-    mock_netmodel_expect_openQuery_getIntfs("bridge1", "eth_intf", "down", &query_br1);
+    mock_netmodel_expect_openQuery_getIntfs("bridge1", "eth_intf || ssid", "down", &query_br1);
 
     // WHEN new bridges appears
     mock_netmodel_call_getintf_callback(&query_lo, "bridge1", NULL, NULL);
 
     // EXPECT another new bridge to be created
     mock_gmap_self_bridge_expect_new(&bridge2);
-    mock_netmodel_expect_openQuery_getIntfs("bridge2", "eth_intf", "down", &query_br2);
+    mock_netmodel_expect_openQuery_getIntfs("bridge2", "eth_intf || ssid", "down", &query_br2);
 
     // WHEN more bridges appears
     mock_netmodel_call_getintf_callback(&query_lo, "bridge1", "bridge2", NULL);
@@ -133,7 +133,7 @@ void test_gmap_self_disco_bridge_from_start(UNUSED void** state) {
     // EXPECT the netmodel query to be opened and a new bridge to be created
     mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &query_lo);
     mock_gmap_self_bridge_expect_new(&bridge1);
-    mock_netmodel_expect_openQuery_getIntfs("bridge1", "eth_intf", "down", &query_br1);
+    mock_netmodel_expect_openQuery_getIntfs("bridge1", "eth_intf || ssid", "down", &query_br1);
 
     // WHEN starting disco
     ok = gmap_self_disco_start(disco);
@@ -170,7 +170,7 @@ void test_gmap_self_disco_appear_bridge_fail_create(UNUSED void** state) {
     // EXPECT bridge will be attempted to create again
     bridge1.fail_on_create = false;
     mock_gmap_self_bridge_expect_new(&bridge1);
-    mock_netmodel_expect_openQuery_getIntfs("bridge1", "eth_intf", "down", &query_br1);
+    mock_netmodel_expect_openQuery_getIntfs("bridge1", "eth_intf || ssid", "down", &query_br1);
 
     // WHEN the bridge is still present according to NetModel
     mock_netmodel_call_getintf_callback(&query_lo, "bridge1", NULL, NULL);
@@ -196,11 +196,11 @@ static void s_create_some_bridges(gmap_self_selfdev_t* selfdev, some_bridges_t* 
     queries->br1.name = "bridge1";
     queries->br2.name = "bridge2";
     queries->br3.name = "bridge3";
-    mock_netmodel_expect_openQuery_getIntfs("bridge1", "eth_intf", "down", &queries->query_br1);
+    mock_netmodel_expect_openQuery_getIntfs("bridge1", "eth_intf || ssid", "down", &queries->query_br1);
     mock_gmap_self_bridge_expect_new(&queries->br1);
-    mock_netmodel_expect_openQuery_getIntfs("bridge2", "eth_intf", "down", &queries->query_br2);
+    mock_netmodel_expect_openQuery_getIntfs("bridge2", "eth_intf || ssid", "down", &queries->query_br2);
     mock_gmap_self_bridge_expect_new(&queries->br2);
-    mock_netmodel_expect_openQuery_getIntfs("bridge3", "eth_intf", "down", &queries->query_br3);
+    mock_netmodel_expect_openQuery_getIntfs("bridge3", "eth_intf || ssid", "down", &queries->query_br3);
     mock_gmap_self_bridge_expect_new(&queries->br3);
     mock_netmodel_call_getintf_callback(&queries->query_lo, "bridge1", "bridge2", "bridge3");
     handle_events();
@@ -256,6 +256,30 @@ void test_gmap_self_disco_appear_eth(UNUSED void** state) {
     gmap_self_selfdev_delete(&selfdev);
 }
 
+void test_gmap_self_disco_appear_vap(UNUSED void** state) {
+    bool ok = false;
+    gmap_self_disco_t* disco = NULL;
+    gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
+    some_bridges_t bridges = {0};
+    mock_gmap_self_eth_t my_port = {.name = "ssid-vap2g0priv", .bridge = &bridges.br2, .is_wifi = true};
+
+    // GIVEN discovery with some bridges
+    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &bridges.query_lo);
+    ok = gmap_self_disco_new(&disco, selfdev);
+    ok &= gmap_self_disco_start(disco);
+    assert_true(ok);
+    s_create_some_bridges(selfdev, &bridges);
+
+    // EXPECT an eth port to be created in gmap
+    mock_gmap_self_eth_expect_new(&my_port);
+
+    // WHEN an eth port appears in netmodel
+    mock_netmodel_call_getintf_callback(&bridges.query_br2, "ssid-vap2g0priv", NULL, NULL);
+
+    gmap_self_disco_delete(&disco);
+    gmap_self_selfdev_delete(&selfdev);
+}
+
 void test_gmap_self_disco_eth_from_start(UNUSED void** state) {
     bool ok = false;
     gmap_self_disco_t* disco = NULL;
@@ -269,7 +293,7 @@ void test_gmap_self_disco_eth_from_start(UNUSED void** state) {
     mock_netmodel_query_t query_lo = { .intf1 = "my_bridge" };
     mock_netmodel_query_t query_br1 = { .intf1 = "my_port" };
     mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &query_lo);
-    mock_netmodel_expect_openQuery_getIntfs("my_bridge", "eth_intf", "down", &query_br1);
+    mock_netmodel_expect_openQuery_getIntfs("my_bridge", "eth_intf || ssid", "down", &query_br1);
 
     // EXPECT both the bridge and the eth port to be created in gmap
     mock_gmap_self_bridge_expect_new(&mock_bridge);

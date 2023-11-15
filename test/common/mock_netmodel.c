@@ -316,3 +316,30 @@ void mock_netmodel_call_getParameters_callback(mock_netmodel_query_t* query, con
     amxc_var_clean(&query_result_data);
     handle_events();
 }
+
+bool __wrap_netmodel_hasFlag(const char* const interface,
+                             const char* const flag,
+                             const char* const condition,
+                             const char* const traverse) {
+    check_expected(interface);
+    check_expected(flag);
+    check_expected(condition);
+    check_expected(traverse);
+    return mock();
+}
+
+void mock_netmodel_expect_hasFlag(const char* const interface,
+                                  const char* const flag,
+                                  const char* const condition,
+                                  const char* const traverse,
+                                  bool returnvalue) {
+    expect_string(__wrap_netmodel_hasFlag, interface, interface);
+    expect_string(__wrap_netmodel_hasFlag, flag, flag);
+    if(condition != NULL) {
+        expect_string(__wrap_netmodel_hasFlag, condition, condition);
+    } else {
+        expect_value(__wrap_netmodel_hasFlag, condition, condition);
+    }
+    expect_string(__wrap_netmodel_hasFlag, traverse, traverse);
+    will_return(__wrap_netmodel_hasFlag, returnvalue);
+}

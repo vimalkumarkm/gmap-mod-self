@@ -155,5 +155,16 @@ void mock_netmodel_expect_openQuery_getParameters(const char* expect_intf,
                                                   mock_netmodel_query_t* returnvalue);
 void mock_netmodel_call_getParameters_callback(mock_netmodel_query_t* query, const char* key, const char* value);
 
+bool __wrap_netmodel_hasFlag(const char* const interface,
+                             const char* const flag,
+                             const char* const condition,
+                             const char* const traverse);
+
+void mock_netmodel_expect_hasFlag(const char* const interface,
+                                  const char* const flag,
+                                  const char* const condition,
+                                  const char* const traverse,
+                                  bool returnvalue);
+
 #endif
 

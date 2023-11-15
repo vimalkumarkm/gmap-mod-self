@@ -79,7 +79,7 @@ typedef struct {
     amxc_htable_it_t it;
     /** Never NULL */
     gmap_self_bridge_t* bridge;
-    /** query to discover ethernet ports of `bridge` */
+    /** query to discover ethernet ports and vaps of `bridge` */
     netmodel_query_t* eth_list_query;
 } gmap_self_disco_bridge_t;
 
@@ -246,6 +246,9 @@ exit:
 
 /**
  * Makes sure eth ports `netmodel_eths` not in `bridge` anymore are unlinked from `bridge`
+ *
+ * @param netmodel_eths *all* ports (ethernet + wifi) under `bridge`.
+ *   Ports not in this list are unlinked from the bridge.
  */
 static void s_unlink_disappearing_eths(gmap_self_disco_t* disco, gmap_self_bridge_t* bridge, const amxc_var_t* netmodel_eths) {
     when_null_trace(disco, exit, ERROR, "NULL");
@@ -307,7 +310,7 @@ static void s_create_bridge(gmap_self_disco_t* disco, const char* bridge_name) {
     amxc_htable_insert(&disco->disco_bridges, bridge_name, &disco_bridge->it);
 
     // Note: calls callback immediately, so set up all data structures above.
-    disco_bridge->eth_list_query = netmodel_openQuery_getIntfs(bridge_name, "gmap-self", "eth_intf", netmodel_traverse_down, s_on_eth_list_cbf, disco);
+    disco_bridge->eth_list_query = netmodel_openQuery_getIntfs(bridge_name, "gmap-self", "eth_intf || ssid", netmodel_traverse_down, s_on_eth_list_cbf, disco);
     when_null_trace(disco_bridge->eth_list_query, error, ERROR, "Error creating query");
 
 
