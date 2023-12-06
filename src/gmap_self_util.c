@@ -318,6 +318,27 @@ exit:
     return false;
 }
 
+bool gmap_self_util_csv_contains_cstring(const char* list_csv, const char* needle) {
+    bool found = false;
+    amxc_string_t list_csv_amxstr;
+    amxc_var_t list_var;
+    amxc_string_split_status_t status = AMXC_ERROR_STRING_SPLIT_INVALID_INPUT;
+    amxc_string_init(&list_csv_amxstr, 0);
+    amxc_var_init(&list_var);
+    when_null_trace(list_csv, exit, ERROR, "NULL");
+    when_null_trace(needle, exit, ERROR, "NULL");
+
+    amxc_string_set(&list_csv_amxstr, list_csv);
+    status = amxc_string_csv_to_var(&list_csv_amxstr, &list_var, NULL);
+    when_failed_trace(status, exit, ERROR, "Failed to split csv %s", list_csv);
+
+    found = gmap_self_util_varlist_contains_cstring(&list_var, needle);
+exit:
+    amxc_var_clean(&list_var);
+    amxc_string_clean(&list_csv_amxstr);
+    return found;
+}
+
 char* gmap_self_util_netmodel_path_to_intf_name(const char* path) {
     int dot_pos = 0;
     char* intf_name = NULL;

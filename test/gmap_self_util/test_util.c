@@ -144,3 +144,25 @@ void test_gmap_self_util_netmodel_path_to_intf_name(UNUSED void** state) {
     result = gmap_self_util_netmodel_path_to_intf_name(NULL);
     assert_null(result);
 }
+
+void test_gmap_self_util_csv_contains_cstring(UNUSED void** state) {
+    assert_true(gmap_self_util_csv_contains_cstring("bridge-lan_bridge,bridge-guest_bridge", "bridge-lan_bridge"));
+    assert_true(gmap_self_util_csv_contains_cstring("bridge-lan_bridge,bridge-guest_bridge", "bridge-guest_bridge"));
+    assert_true(gmap_self_util_csv_contains_cstring("bicycle", "bicycle"));
+    assert_true(gmap_self_util_csv_contains_cstring("foo,bar,", ""));
+    assert_true(gmap_self_util_csv_contains_cstring(",foo,bar", ""));
+
+    assert_true(gmap_self_util_csv_contains_cstring("foo,,bar", ""));
+    assert_false(gmap_self_util_csv_contains_cstring("foo,bar", "foo,"));
+    assert_false(gmap_self_util_csv_contains_cstring("foo,bar", "o,b"));
+    assert_false(gmap_self_util_csv_contains_cstring("foo,bar", "fo"));
+    assert_false(gmap_self_util_csv_contains_cstring("foo,bar", "oo"));
+    assert_false(gmap_self_util_csv_contains_cstring("foo,bar", "foo,bar"));
+    assert_false(gmap_self_util_csv_contains_cstring("", "foo"));
+    assert_false(gmap_self_util_csv_contains_cstring("foo,bar", "foobar"));
+    assert_false(gmap_self_util_csv_contains_cstring("foo,bar", ""));
+    assert_false(gmap_self_util_csv_contains_cstring("", ""));
+    assert_false(gmap_self_util_csv_contains_cstring(NULL, ""));
+    assert_false(gmap_self_util_csv_contains_cstring(NULL, "hi"));
+    assert_false(gmap_self_util_csv_contains_cstring("foo,bar", NULL));
+}

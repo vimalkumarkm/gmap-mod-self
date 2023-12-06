@@ -72,6 +72,9 @@ extern "C" {
 #include <amxc/amxc_macros.h>
 #include <netmodel/common_api.h>
 
+#define GMAP_CONFIG_BRIDGES_MODULE_NAME "mod-self"
+#define GMAP_CONFIG_BRIDGES "Bridges"
+
 
 /**
  * @file Discovery of bridges and ethernet ports.

@@ -1,0 +1,21 @@
+%define {
+    select Devices {
+        select Config {
+            object mod-self {
+                /**
+                 * List of bridges that have to be populated in gmap.
+                 * 
+                 * Other bridges are ignored: gmap-mod-self won't create those in gmap.
+                 *
+                 * If this parameter contains a bridge, but that bridge does not exist in NetModel,
+                 * then it is possible the bridge is also not created in gmap.
+                 *
+                 * @version 1.0
+                 */
+                %persistent csv_string Bridges {
+                    default "bridge-lan_bridge,bridge-guest_bridge";
+                }
+            }
+        }   
+    }
+}

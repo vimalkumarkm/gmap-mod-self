@@ -67,5 +67,6 @@ void test_gmap_self_util_get_netmodel_rel_path__normalcase(void** state);
 void test_gmap_self_util_get_netmodel_rel_path__invalid_cases(void** state);
 void test_gmap_self_util_get_gmap_rel_path(void** state);
 void test_gmap_self_util_netmodel_path_to_intf_name(void** state);
+void test_gmap_self_util_csv_contains_cstring(void** state);
 
 #endif

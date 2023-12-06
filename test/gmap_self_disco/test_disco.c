@@ -117,6 +117,29 @@ void test_gmap_self_disco_appear_bridge(UNUSED void** state) {
     gmap_self_selfdev_delete(&selfdev);
 }
 
+void test_gmap_self_disco_appear_disallowed_bridge(UNUSED void** state) {
+    bool ok = false;
+    gmap_self_disco_t* disco = NULL;
+    // Note: this sets allowed bridges to "bridge1,bridge2,bridge3,my_bridge"
+    gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
+    mock_netmodel_query_t query_lo = {0};
+
+    // GIVEN a running discovery
+    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &query_lo);
+    ok = gmap_self_disco_new(&disco, selfdev);
+    ok &= gmap_self_disco_start(disco);
+    assert_true(ok);
+    handle_events();
+
+    // EXPECT no new bridge to be created
+
+    // WHEN a bridges appears that is not allowed in Devices.Config.mod-self.Bridges
+    mock_netmodel_call_getintf_callback(&query_lo, "notallowedbridge", NULL, NULL);
+
+    gmap_self_disco_delete(&disco);
+    gmap_self_selfdev_delete(&selfdev);
+}
+
 void test_gmap_self_disco_bridge_from_start(UNUSED void** state) {
     bool ok = false;
     gmap_self_disco_t* disco = NULL;
@@ -126,14 +149,17 @@ void test_gmap_self_disco_bridge_from_start(UNUSED void** state) {
 
     // GIVEN a disco, and a netmodel query that will trigger callback
     //       immediately upon query creation and not after eventloop was re-entered.
-    mock_netmodel_query_t query_lo = {.intf1 = "bridge1"};
+    mock_netmodel_query_t query_lo = {.intf1 = "notallowedbridge1", .intf2 = "bridge1", .intf3 = "notallowedbridge2"};
     ok = gmap_self_disco_new(&disco, selfdev);
     assert_true(ok);
 
-    // EXPECT the netmodel query to be opened and a new bridge to be created
+    // EXPECT the netmodel query to be opened and a new bridge to be created for "bridge1".
     mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &query_lo);
     mock_gmap_self_bridge_expect_new(&bridge1);
     mock_netmodel_expect_openQuery_getIntfs("bridge1", "eth_intf || ssid", "down", &query_br1);
+
+    // EXPECT nothing to happen for "notallowedbridge1" and "notallowedbridge2"
+    //        because they are not allowed according to Devices.Config.mod-self.Bridges
 
     // WHEN starting disco
     ok = gmap_self_disco_start(disco);

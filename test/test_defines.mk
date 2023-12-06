@@ -37,6 +37,7 @@ MOCK_WRAP += gmap_devices_setLink \
              gmap_device_setActive \
              gmap_client_init \
              gmap_get_bus_ctx \
+             gmap_config_get \
              gmap_ip_device_add_address \
              gmap_ip_device_set_address \
              gmap_ip_device_get_address \

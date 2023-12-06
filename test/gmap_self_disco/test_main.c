@@ -71,6 +71,7 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test_setup_teardown(test_gmap_self_disco_appear_bridge, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_disco_appear_disallowed_bridge, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_disco_bridge_from_start, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_disco_appear_bridge_fail_create, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_disco_disappear_bridge, test_setup, test_teardown),

@@ -140,5 +140,7 @@ amxd_status_t __wrap_gmap_ip_device_delete_address(const char* key, uint32_t fam
 
 void mock_gmap_ip_device_delete_address(const char* key, uint32_t family, const char* address);
 
+amxc_var_t* __wrap_gmap_config_get(const char* module, const char* option);
+
 #endif
 

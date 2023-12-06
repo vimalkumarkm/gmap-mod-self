@@ -132,6 +132,8 @@ char* PRIVATE gmap_self_util_get_netmodel_root_path(void);
 
 bool PRIVATE gmap_self_util_varlist_contains_cstring(const amxc_var_t* list, const char* needle);
 
+bool PRIVATE gmap_self_util_csv_contains_cstring(const char* list_csv, const char* needle);
+
 /** precondition: path is an actual path of an interface in netmodel */
 char* PRIVATE gmap_self_util_netmodel_path_to_intf_name(const char* path);
 

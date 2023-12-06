@@ -73,6 +73,7 @@
 #include <amxd/amxd_object.h>
 #include <amxc/amxc_macros.h>
 #include <debug/sahtrace.h>
+#include "gmap_self_disco.h"
 
 /**
  * Parameters set with @ref gmap_device_set.
@@ -457,4 +458,16 @@ void mock_gmap_ip_device_delete_address(const char* key, uint32_t family, const 
     expect_string(__wrap_gmap_ip_device_delete_address, key, key);
     expect_value(__wrap_gmap_ip_device_delete_address, family, family);
     expect_string(__wrap_gmap_ip_device_delete_address, address, address);
+}
+
+amxc_var_t* __wrap_gmap_config_get(const char* module, const char* option) {
+    assert_string_equal(module, GMAP_CONFIG_BRIDGES_MODULE_NAME);
+    assert_string_equal(option, GMAP_CONFIG_BRIDGES);
+    amxc_var_t* list_of_csv = NULL;
+    amxc_var_new(&list_of_csv);
+    // Confusingly, gmap_config_get does not return the value,
+    // but a list with first element the value, so do that here too:
+    amxc_var_set_type(list_of_csv, AMXC_VAR_ID_LIST);
+    amxc_var_add(cstring_t, list_of_csv, "bridge1,bridge2,bridge3,my_bridge");
+    return list_of_csv;
 }

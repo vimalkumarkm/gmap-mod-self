@@ -70,10 +70,12 @@
 #include <debug/sahtrace_macros.h>
 #include <netmodel/common_api.h>
 #include <gmap/gmap_devices.h>
+#include <gmap/gmap_config.h>
 #include <malloc.h>
 #include <string.h>
 
 #define ME "discoBr"
+
 
 typedef struct {
     amxc_htable_it_t it;
@@ -102,8 +104,14 @@ static void s_create_bridge(gmap_self_disco_t* disco, const char* bridge_name);
 
 bool gmap_self_disco_new(gmap_self_disco_t** disco, gmap_self_selfdev_t* selfdev) {
     bool retval = false;
+    bool ok = false;
     when_null_trace(disco, error, ERROR, "NULL");
     when_null_trace(selfdev, error, ERROR, "NULL");
+
+    ok = gmap_config_load(GMAP_CONFIG_BRIDGES_MODULE_NAME);
+    if(!ok) {
+        SAH_TRACEZ_ERROR(ME, "Error loading config " GMAP_CONFIG_BRIDGES_MODULE_NAME);
+    }
 
     *disco = calloc(1, sizeof(gmap_self_disco_t));
     when_null_trace(*disco, error, ERROR, "Out of mem");
@@ -188,13 +196,24 @@ exit:
 }
 
 static void s_add_new_bridges(gmap_self_disco_t* disco, const amxc_var_t* bridgelist) {
+    amxc_var_t* bridges_var_of_list_of_csv = gmap_config_get(GMAP_CONFIG_BRIDGES_MODULE_NAME, GMAP_CONFIG_BRIDGES);
+    const char* allowed_bridges = GETI_CHAR(bridges_var_of_list_of_csv, 0);
+    when_null_trace(allowed_bridges, exit, ERROR, "Not creating bridge(s): Error retrieving config value '" GMAP_CONFIG_BRIDGES "' for module " GMAP_CONFIG_BRIDGES_MODULE_NAME);
+
     amxc_var_for_each(bridge_var, bridgelist) {
         const char* bridge_name = amxc_var_constcast(cstring_t, bridge_var);
         amxc_htable_it_t* it = amxc_htable_get(&disco->disco_bridges, bridge_name);
+        if(!gmap_self_util_csv_contains_cstring(allowed_bridges, bridge_name)) {
+            SAH_TRACEZ_INFO(ME, "Not adding bridge %s because not allowed by Devices.Config." GMAP_CONFIG_BRIDGES_MODULE_NAME "." GMAP_CONFIG_BRIDGES, bridge_name);
+            continue;
+        }
         if(it == NULL) {
             s_create_bridge(disco, bridge_name);
         }
     }
+exit:
+    amxc_var_delete(&bridges_var_of_list_of_csv);
+    return;
 }
 
 /**
