@@ -10,6 +10,10 @@
                  * If this parameter contains a bridge, but that bridge does not exist in NetModel,
                  * then it is possible the bridge is also not created in gmap.
                  *
+                 * An element in this list is the name of the bridge. The name of the bridge is the
+                 * value of the Alias parameter of the corresponding NetModel bridge instance
+                 * (i.e. the value of NetModel.Intf.i.Alias).
+                 *
                  * @version 1.0
                  */
                 %persistent csv_string Bridges {
