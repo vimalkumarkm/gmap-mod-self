@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.4.5 - 2024-01-08(15:35:07 +0000)
+
+### Fixes
+
+- Fix ipv4 discoping not robust when low gmap/system performance
+
 ## Release v1.4.4 - 2023-11-15(16:56:30 +0000)
 
 ### Other
