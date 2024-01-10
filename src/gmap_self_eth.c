@@ -96,6 +96,7 @@ static bool s_start_sync_params(gmap_self_eth_t* eth, bool is_wifi) {
     }
     ok &= gmap_self_util_sync_obj_add(sync_obj, "NetDevIndex", NULL);
     ok &= gmap_self_util_sync_obj_add(sync_obj, "NetDevName", NULL);
+    ok &= gmap_self_util_sync_obj_add(sync_obj, "InterfacePath", "Layer1Interface");
     when_false_trace(ok, exit, ERROR, "Failed add sync param(s) on '%s'", eth_name);
 
     status = amxs_sync_ctx_start_sync(eth->sync_ctx);

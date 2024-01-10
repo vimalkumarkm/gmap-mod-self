@@ -25,6 +25,8 @@
             %read-only string NetDevName;
             %read-only uint32 NetDevIndex;
 
+            /** Note: normally behind mac mib: */
+            %read-only string Layer1Interface;
 
             /** Note: normally behind ip mib */
             object IPv4Address[] {

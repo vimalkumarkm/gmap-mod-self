@@ -89,6 +89,7 @@
             parameter Name="eth1";
             parameter Flags="eth_intf netdev up enabled netdev-bound netdev-up";
             parameter InterfaceAlias="eth_port0";
+            parameter InterfacePath="Device.Ethernet.Interface.2.";
             parameter Status=true;
             parameter CurrentBitRate=1000;
             parameter MaxBitRateEnabled=2500;

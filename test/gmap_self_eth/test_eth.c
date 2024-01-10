@@ -129,6 +129,7 @@ void test_gmap_self_eth_new__normal_case(UNUSED void** state) {
     mock_gmap_assert_device_param_string("ethIntf-ETH1", "PhysAddress", "12:34:56:ab:cd:ef");
     mock_gmap_assert_device_param_uint32("ethIntf-ETH1", "NetDevIndex", 11);
     mock_gmap_assert_device_param_string("ethIntf-ETH1", "NetDevName", "eth1");
+    mock_gmap_assert_device_param_string("ethIntf-ETH1", "Layer1Interface", "Device.Ethernet.Interface.2.");
 
     gmap_self_eth_delete(&eth);
 }
@@ -168,6 +169,7 @@ void test_gmap_self_eth_new__vap(UNUSED void** state) {
     mock_gmap_assert_device_param_string("ssid-vap2g0priv", "PhysAddress", "12:34:56:ab:cd:ef");
     mock_gmap_assert_device_param_uint32("ssid-vap2g0priv", "NetDevIndex", 27);
     mock_gmap_assert_device_param_string("ssid-vap2g0priv", "NetDevName", "wlan2");
+    mock_gmap_assert_device_param_string("ssid-vap2g0priv", "Layer1Interface", "Device.WiFi.SSID.2.");
 
     gmap_self_eth_delete(&eth);
 }

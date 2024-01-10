@@ -88,6 +88,7 @@
             parameter Name="wlan2";
             parameter Flags="ssid netdev netdev-bound enabled netdev-up up ssid-up";
             parameter InterfaceAlias="vap2g0priv";
+            parameter InterfacePath="Device.WiFi.SSID.2.";
             parameter Status=true;
             
             parameter NetDevIndex=27;
