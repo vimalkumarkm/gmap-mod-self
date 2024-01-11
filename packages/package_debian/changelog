@@ -1,3 +1,9 @@
+gmap-mod-self (1.5.0) unstable; urgency=medium
+
+  * Sync NetModel.Intf.i.InterfacePath => Devices.Device.i.Layer1Interface
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 11 Jan 2024 09:48:41 +0000
+
 gmap-mod-self (1.4.5) unstable; urgency=medium
 
   * Fix ipv4 discoping not robust when low gmap/system performance

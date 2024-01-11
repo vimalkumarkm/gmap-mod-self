@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.0 - 2024-01-11(09:48:41 +0000)
+
+### Other
+
+- Sync NetModel.Intf.i.InterfacePath => Devices.Device.i.Layer1Interface
+
 ## Release v1.4.5 - 2024-01-08(15:35:07 +0000)
 
 ### Fixes
