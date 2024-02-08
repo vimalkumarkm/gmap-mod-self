@@ -129,17 +129,17 @@ cleanup:
     return retval;
 }
 
-static void s_disco_bridge_delete(gmap_self_disco_bridge_t** disco_bridge) {
+static void s_disco_bridge_delete(gmap_self_disco_bridge_t** disco_bridge, bool also_destroy_in_gmap) {
     if((disco_bridge == NULL) || (*disco_bridge == NULL)) {
         return;
     }
     netmodel_closeQuery((*disco_bridge)->eth_list_query);
-    gmap_self_bridge_delete(&(*disco_bridge)->bridge);
+    gmap_self_bridge_delete(&(*disco_bridge)->bridge, also_destroy_in_gmap);
     free(*disco_bridge);
     *disco_bridge = NULL;
 }
 
-static void s_delete_bridge_and_unlink_eths(gmap_self_disco_t* disco, gmap_self_disco_bridge_t* disco_bridge) {
+static void s_delete_bridge_and_gmap_device_and_unlink_eths(gmap_self_disco_t* disco, gmap_self_disco_bridge_t* disco_bridge) {
     const char* bridge_name = gmap_self_bridge_name(disco_bridge->bridge);
 
     amxc_htable_for_each(it, &disco->eths) {
@@ -151,18 +151,20 @@ static void s_delete_bridge_and_unlink_eths(gmap_self_disco_t* disco, gmap_self_
 
     amxc_htable_it_t* it = amxc_htable_take(&disco->disco_bridges, bridge_name);
     amxc_htable_it_clean(it, NULL);
-    s_disco_bridge_delete(&disco_bridge);
+    s_disco_bridge_delete(&disco_bridge, true);
 }
 
 /**
  * Implements @amxc_htable_it_delete_t for @gmap_self_disco_bridge_t
+ *
+ * Does not destroy the bridge device in gmap.
  *
  * Precondition: no ethernet port links to the bridge.
  */
 static void s_disco_bridge_delete_it(const char* key UNUSED, amxc_htable_it_t* it) {
     when_null_trace(it, exit, ERROR, "NULL");
     gmap_self_disco_bridge_t* disco_bridge = amxc_htable_it_get_data(it, gmap_self_disco_bridge_t, it);
-    s_disco_bridge_delete(&disco_bridge);
+    s_disco_bridge_delete(&disco_bridge, false);
 exit:
     return;
 }
@@ -188,7 +190,7 @@ static void s_delete_disappearing_bridges(gmap_self_disco_t* disco, const amxc_v
         gmap_self_disco_bridge_t* disco_bridge = amxc_htable_it_get_data(it, gmap_self_disco_bridge_t, it);
         const char* bridge_name = gmap_self_bridge_name(disco_bridge->bridge);
         if(!gmap_self_util_varlist_contains_cstring(bridgelist, bridge_name)) {
-            s_delete_bridge_and_unlink_eths(disco, disco_bridge);
+            s_delete_bridge_and_gmap_device_and_unlink_eths(disco, disco_bridge);
         }
     }
 exit:
@@ -340,7 +342,7 @@ error:
 
         amxc_htable_it_take(&disco_bridge->it);
         amxc_htable_it_clean(&disco_bridge->it, NULL);
-        gmap_self_bridge_delete(&disco_bridge->bridge);
+        gmap_self_bridge_delete(&disco_bridge->bridge, false);
         free(disco_bridge);
     }
 }

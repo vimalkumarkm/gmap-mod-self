@@ -90,7 +90,7 @@ bool __wrap_gmap_self_bridge_new(gmap_self_bridge_t** bridge, gmap_self_selfdev_
 
 void mock_gmap_self_bridge_expect_new(mock_gmap_self_bridge_t* expected_bridge);
 
-void __wrap_gmap_self_bridge_delete(gmap_self_bridge_t** bridge);
+void __wrap_gmap_self_bridge_delete(gmap_self_bridge_t** bridge, bool also_destroy_in_gmap);
 
 const char* __wrap_gmap_self_bridge_name(gmap_self_bridge_t* bridge);
 

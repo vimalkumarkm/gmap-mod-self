@@ -97,12 +97,14 @@ void mock_gmap_self_bridge_expect_new(mock_gmap_self_bridge_t* expected_bridge) 
     will_return(__wrap_gmap_self_bridge_new, expected_bridge);
 }
 
-void __wrap_gmap_self_bridge_delete(gmap_self_bridge_t** bridge) {
+void __wrap_gmap_self_bridge_delete(gmap_self_bridge_t** bridge, bool also_destroy_in_gmap) {
     if((bridge == NULL) || (*bridge == NULL)) {
         return;
     }
     mock_gmap_self_bridge_t* mock_bridge = (mock_gmap_self_bridge_t*) *bridge;
-    mock_bridge->deletion_count++;
+    if(also_destroy_in_gmap) {
+        mock_bridge->deletion_count++;
+    }
 
     assert_non_null(mock_bridge->let_valgrind_find_leaks);
     free(mock_bridge->let_valgrind_find_leaks);

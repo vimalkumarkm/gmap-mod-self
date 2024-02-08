@@ -85,7 +85,7 @@ extern "C" {
  * Precondition: netmodel library is initialized.
  */
 bool PRIVATE gmap_self_bridge_new(gmap_self_bridge_t** bridge, gmap_self_selfdev_t* selfdev, const char* name);
-void PRIVATE gmap_self_bridge_delete(gmap_self_bridge_t** bridge);
+void PRIVATE gmap_self_bridge_delete(gmap_self_bridge_t** bridge, bool also_destroy_in_gmap);
 
 const char* PRIVATE gmap_self_bridge_name(gmap_self_bridge_t* bridge);
 

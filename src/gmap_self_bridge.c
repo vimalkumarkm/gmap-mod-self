@@ -228,7 +228,7 @@ static bool s_start(gmap_self_bridge_t* bridge, gmap_self_selfdev_t* selfdev) {
     const char* name = gmap_self_bridge_name(bridge);
 
     // Create gmap dev:
-    ok = gmap_devices_createDevice(name, "gmap-self", "self lan protected mac interface bridge ipv4 ipv6", false, NULL);
+    ok = gmap_devices_createDevice(name, "gmap-self", "self lan protected mac interface bridge ipv4 ipv6", true, NULL);
     when_false_trace(ok, error, ERROR, "Failed to create bridge '%s'", name);
     SAH_TRACEZ_INFO(ME, "Created bridge '%s'", name);
 
@@ -263,11 +263,11 @@ bool gmap_self_bridge_new(gmap_self_bridge_t** bridge, gmap_self_selfdev_t* self
 
     return true;
 error:
-    gmap_self_bridge_delete(bridge);
+    gmap_self_bridge_delete(bridge, false);
     return false;
 }
 
-void gmap_self_bridge_delete(gmap_self_bridge_t** bridge) {
+void gmap_self_bridge_delete(gmap_self_bridge_t** bridge, bool also_destroy_in_gmap) {
     if((bridge == NULL) || (*bridge == NULL)) {
         return;
     }
@@ -280,7 +280,7 @@ void gmap_self_bridge_delete(gmap_self_bridge_t** bridge) {
 
     amxs_sync_ctx_delete(&(*bridge)->sync_ctx);
 
-    if((*bridge)->name != NULL) {
+    if(((*bridge)->name != NULL) && also_destroy_in_gmap) {
         gmap_devices_destroyDevice((*bridge)->name);
     }
 

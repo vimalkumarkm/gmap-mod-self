@@ -195,10 +195,6 @@ void gmap_self_selfdev_delete(gmap_self_selfdev_t** selfdev) {
 
     amxs_sync_ctx_delete(&(*selfdev)->sync_ctx);
 
-    if((*selfdev)->name != NULL) {
-        gmap_devices_destroyDevice((*selfdev)->name);
-    }
-
     free((*selfdev)->name);
     free(*selfdev);
     *selfdev = NULL;

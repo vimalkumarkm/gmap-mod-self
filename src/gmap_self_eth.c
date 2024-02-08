@@ -132,7 +132,7 @@ bool gmap_self_eth_new(gmap_self_eth_t** eth, gmap_self_bridge_t* bridge, const 
     when_failed_trace(status, error, ERROR, "Out of mem");
 
     // Create:
-    ok = gmap_devices_createDevice(name, "gmap-self", amxc_string_get(&tags, 0), false, NULL);
+    ok = gmap_devices_createDevice(name, "gmap-self", amxc_string_get(&tags, 0), true, NULL);
     when_false_trace(ok, error, ERROR, "Failed to create eth '%s'", name);
     SAH_TRACEZ_INFO(ME, "Created eth '%s'", name);
 
@@ -162,10 +162,6 @@ void gmap_self_eth_delete(gmap_self_eth_t** eth) {
     (*eth)->query_mac_sync = NULL;
 
     amxs_sync_ctx_delete(&(*eth)->sync_ctx);
-
-    if((*eth)->name != NULL) {
-        gmap_devices_destroyDevice((*eth)->name);
-    }
 
     free((*eth)->name);
 
