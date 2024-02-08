@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.1 - 2024-02-08(08:56:40 +0000)
+
+### Other
+
+- Make bridges and ports (and self) persistent
+
 ## Release v1.5.0 - 2024-01-11(09:48:41 +0000)
 
 ### Other
