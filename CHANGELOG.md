@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.2 - 2024-02-20(11:44:39 +0000)
+
+### Other
+
+- Install config defaults in /etc/amx/ instead of in /etc/config/
+
 ## Release v1.5.1 - 2024-02-08(08:56:40 +0000)
 
 ### Other
