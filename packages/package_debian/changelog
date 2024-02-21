@@ -1,3 +1,9 @@
+gmap-mod-self (1.5.3) unstable; urgency=medium
+
+  * Do not load gmap-server config since gmap-server does that by itself now
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 21 Feb 2024 08:45:02 +0000
+
 gmap-mod-self (1.5.2) unstable; urgency=medium
 
   * Install config defaults in /etc/amx/ instead of in /etc/config/

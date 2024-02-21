@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.3 - 2024-02-21(08:45:02 +0000)
+
+### Other
+
+- Do not load gmap-server config since gmap-server does that by itself now
+
 ## Release v1.5.2 - 2024-02-20(11:44:39 +0000)
 
 ### Other
