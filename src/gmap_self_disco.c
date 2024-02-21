@@ -104,14 +104,8 @@ static void s_create_bridge(gmap_self_disco_t* disco, const char* bridge_name);
 
 bool gmap_self_disco_new(gmap_self_disco_t** disco, gmap_self_selfdev_t* selfdev) {
     bool retval = false;
-    bool ok = false;
     when_null_trace(disco, error, ERROR, "NULL");
     when_null_trace(selfdev, error, ERROR, "NULL");
-
-    ok = gmap_config_load(GMAP_CONFIG_BRIDGES_MODULE_NAME);
-    if(!ok) {
-        SAH_TRACEZ_ERROR(ME, "Error loading config " GMAP_CONFIG_BRIDGES_MODULE_NAME);
-    }
 
     *disco = calloc(1, sizeof(gmap_self_disco_t));
     when_null_trace(*disco, error, ERROR, "Out of mem");
