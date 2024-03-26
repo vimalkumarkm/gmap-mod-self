@@ -1,3 +1,9 @@
+gmap-mod-self (1.6.0) unstable; urgency=medium
+
+  * Write documentation and draw diagrams
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 26 Mar 2024 16:24:13 +0000
+
 gmap-mod-self (1.5.3) unstable; urgency=medium
 
   * Do not load gmap-server config since gmap-server does that by itself now
