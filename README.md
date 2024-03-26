@@ -8,10 +8,12 @@ The gmap datamodel provides topology information about devices on a network.
 The box device itself and its network interfaces are key part of the gmap datamodel. They are managed by the gmap-mod-self module.
 
 gmap-mod-self manages information about:
-- the box device itself, i.e. the home gateway itself or the repeater itself. For home gateways this is by default `Devices.Device.HGW`. This is the root of topology.
+- the box device itself, i.e. the home gateway itself or the repeater itself. For home gateways this is by default `Devices.Device.self`. This is the root of topology.
 - the bridges of the home gateway or repeater, for example `Devices.Device.br-lan` and `Devices.Device.br-guest`.
 - the wired interfaces of the home gateway or repeater, i.e. the ethernet ports, for example `Devices.Device.eth0` and `Devices.Device.eth1`.
 - the wireless interfaces of the home gateway or repeater
+
+See [./doc/README.md](doc/README.md) for more information and diagrams.
 
 ## Building, installing and testing
 
