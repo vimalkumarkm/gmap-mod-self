@@ -1,3 +1,5 @@
+#include "global_amxb_timeouts.odl";
+
 %config {
     // Application name
     // this odl will be started from gmap-server
