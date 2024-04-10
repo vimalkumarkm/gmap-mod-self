@@ -1,3 +1,9 @@
+gmap-mod-self (1.6.1) unstable; urgency=medium
+
+  * Make amxb timeouts configurable
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 10 Apr 2024 10:06:13 +0000
+
 gmap-mod-self (1.6.0) unstable; urgency=medium
 
   * Write documentation and draw diagrams
