@@ -105,7 +105,7 @@ void test_gmap_self_bridge_new__normal_case(UNUSED void** state) {
     mock_gmap_expect_setActive("bridge-lan_bridge", true, true);
 
     // EXPECT selfdev to be parent of bridge
-    mock_gmap_expect_setLink("superDuperHGW", "bridge-lan_bridge", NULL, true);
+    mock_gmap_expect_linkAdd("superDuperHGW", "bridge-lan_bridge", NULL, "mod-self", true);
 
 
     // WHEN creating a new bridge
@@ -137,7 +137,7 @@ void test_gmap_self_bridge_new__mac_is_late(UNUSED void** state) {
     mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
     mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan protected mac interface bridge ipv4 ipv6", true, NULL, true);
     mock_gmap_expect_setActive("bridge-lan_bridge", true, true);
-    mock_gmap_expect_setLink("superDuperHGW", "bridge-lan_bridge", NULL, true);
+    mock_gmap_expect_linkAdd("superDuperHGW", "bridge-lan_bridge", NULL, "mod-self", true);
     ok = gmap_self_bridge_new(&bridge, selfdev, "bridge-lan_bridge");
     assert_true(ok);
     assert_non_null(bridge);
@@ -167,7 +167,7 @@ void test_gmap_self_bridge__mac_changes(UNUSED void** state) {
     mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
     mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan protected mac interface bridge ipv4 ipv6", true, NULL, true);
     mock_gmap_expect_setActive("bridge-lan_bridge", true, true);
-    mock_gmap_expect_setLink("superDuperHGW", "bridge-lan_bridge", NULL, true);
+    mock_gmap_expect_linkAdd("superDuperHGW", "bridge-lan_bridge", NULL, "mod-self", true);
     ok = gmap_self_bridge_new(&bridge, selfdev, "bridge-lan_bridge");
     assert_true(ok);
     assert_non_null(bridge);
@@ -234,7 +234,7 @@ void test_gmap_self_bridge_new__bridge_has_ip(UNUSED void** state) {
     // (unrelated things that also happen):
     mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan protected mac interface bridge ipv4 ipv6", true, NULL, true);
     mock_gmap_expect_setActive("bridge-lan_bridge", true, true);
-    mock_gmap_expect_setLink("superDuperHGW", "bridge-lan_bridge", NULL, true);
+    mock_gmap_expect_linkAdd("superDuperHGW", "bridge-lan_bridge", NULL, "mod-self", true);
 
     // WHEN creating a new bridge
     mock_netmodel_expect_openQuery_getAddrs("bridge-lan_bridge", NULL, "up", &ip_query);
@@ -266,7 +266,7 @@ static void s_new_bridge(gmap_self_bridge_t** bridge, gmap_self_selfdev_t** self
     mock_gmap_expect_setActive("bridge-lan_bridge", true, true);
 
     // link:
-    mock_gmap_expect_setLink("superDuperHGW", "bridge-lan_bridge", NULL, true);
+    mock_gmap_expect_linkAdd("superDuperHGW", "bridge-lan_bridge", NULL, "mod-self", true);
 
     // creating bridge
     ok = gmap_self_bridge_new(bridge, *selfdev, "bridge-lan_bridge");

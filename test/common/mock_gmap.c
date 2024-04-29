@@ -145,65 +145,74 @@ amxc_var_t* __wrap_gmap_device_get(UNUSED const char* key, UNUSED uint32_t flags
     return NULL;
 }
 
-bool __wrap_gmap_devices_setLink(const char* upper,
+bool __wrap_gmap_devices_linkAdd(const char* upper,
                                  const char* lower,
-                                 const char* type) {
+                                 const char* type,
+                                 const char* datasource,
+                                 UNUSED uint32_t priority) {
 
     bool rv = mock();
     check_expected(upper);
     check_expected(lower);
     check_expected(type);
+    check_expected(datasource);
     return rv;
 }
 
-void mock_gmap_expect_setLink(const char* expect_upper, const char* expect_lower, const char* expect_type, bool return_value) {
-    expect_string(__wrap_gmap_devices_setLink, upper, expect_upper);
-    expect_string(__wrap_gmap_devices_setLink, lower, expect_lower);
+void mock_gmap_expect_linkAdd(const char* expect_upper, const char* expect_lower, const char* expect_type, const char* expect_datasource, bool return_value) {
+    expect_string(__wrap_gmap_devices_linkAdd, upper, expect_upper);
+    expect_string(__wrap_gmap_devices_linkAdd, lower, expect_lower);
     if(expect_type == NULL) {
-        expect_value(__wrap_gmap_devices_setLink, type, expect_type);
+        expect_value(__wrap_gmap_devices_linkAdd, type, expect_type);
     } else {
-        expect_string(__wrap_gmap_devices_setLink, type, expect_type);
+        expect_string(__wrap_gmap_devices_linkAdd, type, expect_type);
     }
+    expect_string(__wrap_gmap_devices_linkAdd, datasource, expect_datasource);
 
-    will_return(__wrap_gmap_devices_setLink, return_value);
+    will_return(__wrap_gmap_devices_linkAdd, return_value);
 }
 
-bool __wrap_gmap_devices_link(const char* upper,
-                              const char* lower,
-                              const char* type) {
+bool __wrap_gmap_devices_linkReplace(const char* upper,
+                                     const char* lower,
+                                     const char* type,
+                                     const char* datasource,
+                                     UNUSED uint32_t priority) {
 
     bool rv = mock();
     check_expected(upper);
     check_expected(lower);
     check_expected(type);
+    check_expected(datasource);
     return rv;
 }
 
-void mock_gmap_expect_link(const char* expect_upper, const char* expect_lower, const char* expect_type, bool return_value) {
-    expect_string(__wrap_gmap_devices_link, upper, expect_upper);
-    expect_string(__wrap_gmap_devices_link, lower, expect_lower);
+void mock_gmap_expect_linkReplace(const char* expect_upper, const char* expect_lower, const char* expect_type, const char* expect_datasource, bool return_value) {
+    expect_string(__wrap_gmap_devices_linkReplace, upper, expect_upper);
+    expect_string(__wrap_gmap_devices_linkReplace, lower, expect_lower);
     if(expect_type == NULL) {
-        expect_value(__wrap_gmap_devices_link, type, expect_type);
+        expect_value(__wrap_gmap_devices_linkReplace, type, expect_type);
     } else {
-        expect_string(__wrap_gmap_devices_link, type, expect_type);
+        expect_string(__wrap_gmap_devices_linkReplace, type, expect_type);
     }
+    expect_string(__wrap_gmap_devices_linkReplace, datasource, expect_datasource);
 
-    will_return(__wrap_gmap_devices_link, return_value);
+    will_return(__wrap_gmap_devices_linkReplace, return_value);
 }
 
 
-bool __wrap_gmap_devices_unlink(const char* upper, const char* lower) {
-
+bool __wrap_gmap_devices_linkRemove(const char* upper, const char* lower, const char* datasource) {
     bool rv = mock();
     check_expected(upper);
     check_expected(lower);
+    check_expected(datasource);
     return rv;
 }
 
-void mock_gmap_expect_unlink(const char* expect_upper, const char* expect_lower, bool return_value) {
-    expect_string(__wrap_gmap_devices_unlink, upper, expect_upper);
-    expect_string(__wrap_gmap_devices_unlink, lower, expect_lower);
-    will_return(__wrap_gmap_devices_unlink, return_value);
+void mock_gmap_expect_linkRemove(const char* expect_upper, const char* expect_lower, const char* expect_datasource, bool return_value) {
+    expect_string(__wrap_gmap_devices_linkRemove, upper, expect_upper);
+    expect_string(__wrap_gmap_devices_linkRemove, lower, expect_lower);
+    expect_string(__wrap_gmap_devices_linkRemove, datasource, expect_datasource);
+    will_return(__wrap_gmap_devices_linkRemove, return_value);
 }
 
 

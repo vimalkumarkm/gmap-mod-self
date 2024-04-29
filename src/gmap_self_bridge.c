@@ -74,6 +74,7 @@
 #include <sys/socket.h>
 
 #define ME "bridges"
+#define LINK_DATASOURCE "mod-self"
 
 /**
  * Bookkeeping for synchronization of fields between NetModel and gMap for one bridge.
@@ -234,7 +235,7 @@ static bool s_start(gmap_self_bridge_t* bridge, gmap_self_selfdev_t* selfdev) {
 
     // Link to parent/upper:
     const char* selfdev_name = gmap_self_selfdev_name(selfdev);
-    ok = gmap_devices_setLink(selfdev_name, name, NULL);
+    ok = gmap_devices_linkAdd(selfdev_name, name, NULL, LINK_DATASOURCE, 0);
     when_false_trace(ok, error, ERROR, "Error linking '%s' to '%s'", selfdev_name, name);
 
     // Sync params:

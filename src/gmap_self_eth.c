@@ -74,6 +74,7 @@
 #include <gmap/gmap_devices.h>
 
 #define ME "eth"
+#define LINK_DATASOURCE "mod-self"
 
 static bool s_start_sync_params(gmap_self_eth_t* eth, bool is_wifi) {
     bool retval = false;
@@ -192,10 +193,10 @@ void gmap_self_eth_set_bridge(gmap_self_eth_t* eth, gmap_self_bridge_t* new_brid
     when_true(old_bridge == new_bridge, exit); // no-op.
 
     if(old_bridge != NULL) {
-        gmap_devices_unlink(gmap_self_bridge_name(old_bridge), gmap_self_eth_name(eth));
+        gmap_devices_linkRemove(gmap_self_bridge_name(old_bridge), gmap_self_eth_name(eth), LINK_DATASOURCE);
     }
     if(new_bridge != NULL) {
-        gmap_devices_setLink(gmap_self_bridge_name(new_bridge), gmap_self_eth_name(eth), NULL);
+        gmap_devices_linkAdd(gmap_self_bridge_name(new_bridge), gmap_self_eth_name(eth), NULL, LINK_DATASOURCE, 0);
     }
     eth->bridge = new_bridge;
 

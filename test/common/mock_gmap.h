@@ -87,17 +87,19 @@ void mock_gmap_expect_createDevice(const char* expect_key,
 
 amxc_var_t* __wrap_gmap_device_get(const char* key, uint32_t flags);
 
-bool __wrap_gmap_devices_setLink(const char* upper, const char* lower, const char* type);
-void mock_gmap_expect_setLink(const char* expect_upper, const char* expect_lower,
-                              const char* expect_type, bool return_value);
+bool __wrap_gmap_devices_linkAdd(const char* upper, const char* lower, const char* type, const char* datasource, uint32_t priority);
+void mock_gmap_expect_linkAdd(const char* expect_upper, const char* expect_lower,
+                              const char* expect_type, const char* expect_datasource, bool return_value);
 
-bool __wrap_gmap_devices_link(const char* upper,
-                              const char* lower,
-                              const char* type);
-void mock_gmap_expect_link(const char* expect_upper, const char* expect_lower, const char* expect_type, bool return_value);
+bool __wrap_gmap_devices_linkReplace(const char* upper,
+                                     const char* lower,
+                                     const char* type,
+                                     const char* datasource,
+                                     uint32_t priority);
+void mock_gmap_expect_linkReplace(const char* expect_upper, const char* expect_lower, const char* expect_type, const char* datasource, bool return_value);
 
-bool __wrap_gmap_devices_unlink(const char* upper, const char* lower);
-void mock_gmap_expect_unlink(const char* expect_upper, const char* expect_lower, bool return_value);
+bool __wrap_gmap_devices_linkRemove(const char* upper, const char* lower, const char* datasource);
+void mock_gmap_expect_linkRemove(const char* expect_upper, const char* expect_lower, const char* expect_datasource, bool return_value);
 
 bool __wrap_gmap_device_set(const char* key, amxc_var_t* values);
 void mock_gmap_assert_device_param_uint32(const char* device_name, const char* parameter_name, uint32_t expected_value);
