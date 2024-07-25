@@ -1,3 +1,9 @@
+gmap-mod-self (1.7.1) unstable; urgency=medium
+
+  * Fix no tracelogs + log on query success
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 25 Jul 2024 09:04:35 +0000
+
 gmap-mod-self (1.7.0) unstable; urgency=medium
 
   * Adapt to new link API

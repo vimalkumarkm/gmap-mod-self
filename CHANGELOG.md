@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.7.1 - 2024-07-25(09:04:34 +0000)
+
+### Fixes
+
+- Fix no tracelogs + log on query success
+
 ## Release v1.7.0 - 2024-05-03(13:34:04 +0000)
 
 ### Other
