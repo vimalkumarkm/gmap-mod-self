@@ -93,7 +93,7 @@ void test_gmap_self_disco_appear_bridge(UNUSED void** state) {
     mock_gmap_self_bridge_t bridge2 = {.name = "bridge2", .selfdev = selfdev };
 
     // GIVEN a running discovery
-    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &query_lo);
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -125,7 +125,7 @@ void test_gmap_self_disco_appear_disallowed_bridge(UNUSED void** state) {
     mock_netmodel_query_t query_lo = {0};
 
     // GIVEN a running discovery
-    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &query_lo);
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -154,7 +154,7 @@ void test_gmap_self_disco_bridge_from_start(UNUSED void** state) {
     assert_true(ok);
 
     // EXPECT the netmodel query to be opened and a new bridge to be created for "bridge1".
-    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &query_lo);
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &query_lo);
     mock_gmap_self_bridge_expect_new(&bridge1);
     mock_netmodel_expect_openQuery_getIntfs("bridge1", "eth_intf || ssid", "down", &query_br1);
 
@@ -179,7 +179,7 @@ void test_gmap_self_disco_appear_bridge_fail_create(UNUSED void** state) {
     mock_gmap_self_bridge_t bridge1 = {.name = "bridge1", .selfdev = selfdev};
 
     // GIVEN a running discovery
-    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &query_lo);
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -239,7 +239,7 @@ void test_gmap_self_disco_disappear_bridge(UNUSED void** state) {
     some_bridges_t bridges = {0};
 
     // GIVEN discovery with some bridges
-    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -266,7 +266,7 @@ void test_gmap_self_disco_appear_eth(UNUSED void** state) {
     mock_gmap_self_eth_t my_port = {.name = "my_port", .bridge = &bridges.br2 };
 
     // GIVEN discovery with some bridges
-    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -290,7 +290,7 @@ void test_gmap_self_disco_appear_vap(UNUSED void** state) {
     mock_gmap_self_eth_t my_port = {.name = "ssid-vap2g0priv", .bridge = &bridges.br2, .is_wifi = true};
 
     // GIVEN discovery with some bridges
-    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -318,7 +318,7 @@ void test_gmap_self_disco_eth_from_start(UNUSED void** state) {
     //       instead of calling callback from eventloop
     mock_netmodel_query_t query_lo = { .intf1 = "my_bridge" };
     mock_netmodel_query_t query_br1 = { .intf1 = "my_port" };
-    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &query_lo);
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &query_lo);
     mock_netmodel_expect_openQuery_getIntfs("my_bridge", "eth_intf || ssid", "down", &query_br1);
 
     // EXPECT both the bridge and the eth port to be created in gmap
@@ -344,7 +344,7 @@ void test_gmap_self_disco_move_eth_first_remove_received(UNUSED void** state) {
     mock_gmap_self_eth_t movable_port = {.name = "movable_port", .bridge = &bridges.br1 };
 
     // GIVEN bridge discovery with some eth ports
-    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -382,7 +382,7 @@ void test_gmap_self_disco_move_eth_first_add_received(UNUSED void** state) {
     mock_gmap_self_eth_t movable_port = {.name = "movable_port", .bridge = &bridges.br1 };
 
     // GIVEN bridge discovery with some eth ports
-    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -415,7 +415,7 @@ void test_gmap_self_disco_remove_eth(UNUSED void** state) {
     mock_gmap_self_eth_t ethport = {.name = "port", .bridge = &bridges.br1 };
 
     // GIVEN bridge discovery with an eth port
-    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -444,7 +444,7 @@ void test_gmap_self_disco_brige_of_eth_disappears(UNUSED void** state) {
     mock_gmap_self_eth_t ethport = {.name = "port", .bridge = &bridges.br1 };
     gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
     gmap_self_disco_t* disco = NULL;
-    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);

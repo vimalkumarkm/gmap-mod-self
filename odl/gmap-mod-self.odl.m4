@@ -48,7 +48,7 @@ m4_ifelse(CONFIG_SAH_SERVICES_GMAP_SELF_DEVTYPE_WIFIREPEATER,y,`
 
 import "${name}.so" as "${name}";
 
-requires "NetModel.Intf.[Alias=='ip-loopback'].";
+requires "NetModel.Intf.";
 requires "Devices.Device.";
 requires "DeviceInfo.";
 

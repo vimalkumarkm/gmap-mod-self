@@ -346,7 +346,10 @@ bool gmap_self_disco_start(gmap_self_disco_t* disco) {
     bool retval = false;
     when_null_trace(disco, exit, ERROR, "NULL");
 
-    disco->bridge_disco_query = netmodel_openQuery_getIntfs("ip-loopback", "gmap-self", "bridge", netmodel_traverse_all, s_on_bridge_list_cbf, disco);
+    // Note: "resolver" is always available in Netmodel ("ip-loopback" is not immediately available
+    //       during startup). This is important because running a query on an interface that is not
+    //       available yet, fails.
+    disco->bridge_disco_query = netmodel_openQuery_getIntfs("resolver", "gmap-self", "bridge", netmodel_traverse_all, s_on_bridge_list_cbf, disco);
     when_null_trace(disco->bridge_disco_query, exit, ERROR, "Error creating query");
 
     // Trace-log to be able to diagnose very rare case of query not opening if it happens again.

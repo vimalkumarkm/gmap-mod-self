@@ -83,7 +83,7 @@ void test_can_start_and_stop_plugin(UNUSED void** state) {
     // EXPECTED selfdev device to be created
     mock_gmap_expect_createDevice("self", "gmap-self", "self protected physical hgw", true, NULL, true);
     mock_gmap_expect_setActive("self", true, true);
-    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &netmodel_query);
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &netmodel_query);
 
     // WHEN starting the plugin
     ret = _gmap_self_main(AMXO_START, test_setup_dm(), test_setup_parser());
@@ -127,7 +127,7 @@ void test_selfdev_name_is_taken_from_config_option(UNUSED void** state) {
     mock_gmap_expect_createDevice("TEST-HGW-NAME", "gmap-self", "self protected physical hgw", true, NULL, true);
     mock_gmap_expect_setActive("TEST-HGW-NAME", true, true);
 
-    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &netmodel_query);
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &netmodel_query);
 
     // WHEN starting
     assert_int_equal(_gmap_self_main(AMXO_START, test_setup_dm(), test_setup_parser()), 0);
@@ -147,7 +147,7 @@ void test_selfdev_devtype_is_taken_from_config_option(UNUSED void** state) {
     mock_gmap_expect_createDevice("self", "gmap-self", "self protected physical", true, NULL, true);
     mock_gmap_expect_setActive("self", true, true);
 
-    mock_netmodel_expect_openQuery_getIntfs("ip-loopback", "bridge", "all", &netmodel_query);
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &netmodel_query);
 
     // WHEN starting
     assert_int_equal(_gmap_self_main(AMXO_START, test_setup_dm(), test_setup_parser()), 0);
