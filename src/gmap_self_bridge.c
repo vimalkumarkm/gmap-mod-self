@@ -73,7 +73,7 @@
 #include <string.h>
 #include <sys/socket.h>
 
-#define ME "bridges"
+#define ME "mod-self"
 #define LINK_DATASOURCE "mod-self"
 
 /**

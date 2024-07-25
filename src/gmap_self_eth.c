@@ -73,7 +73,7 @@
 #include <amxc/amxc_macros.h>
 #include <gmap/gmap_devices.h>
 
-#define ME "eth"
+#define ME "mod-self"
 #define LINK_DATASOURCE "mod-self"
 
 static bool s_start_sync_params(gmap_self_eth_t* eth, bool is_wifi) {

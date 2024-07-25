@@ -62,7 +62,7 @@
 #include <netmodel/client.h>
 #include <debug/sahtrace_macros.h>
 
-#define ME "entryp"
+#define ME "mod-self"
 
 static gmap_self_t* s_gmap_self = NULL;
 

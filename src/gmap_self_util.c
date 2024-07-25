@@ -75,7 +75,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define ME "util"
+#define ME "mod-self"
 #define ACTIVE_SOURCE_FROM_NETMODEL "mod-self-from-netmodel"
 #define ACTIVE_PRIORITY 100
 

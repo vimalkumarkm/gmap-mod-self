@@ -1,3 +1,4 @@
+#include "mod_sahtrace.odl";
 #include "global_amxb_timeouts.odl";
 
 %config {
@@ -11,9 +12,14 @@
     // SAHTRACE
     sahtrace = {
         type = "syslog",
-        level = 500
+        level = "${default_log_level}"
     };
-    trace-zones =  [ "gmap-self", "gmap-self-calls", "gmap-self-main" ];
+    trace-zones = {
+        "mod-self" = "${default_trace_zone_level}",
+        "netmodel_local" = "${default_trace_zone_level}",
+        "netmodel_common" = "${default_trace_zone_level}",
+        "netmodel_client" = "${default_trace_zone_level}"
+    };
 
     %global gmap-mod-self_selfdev-name = "self";
 
@@ -41,7 +47,6 @@ m4_ifelse(CONFIG_SAH_SERVICES_GMAP_SELF_DEVTYPE_WIFIREPEATER,y,`
 }
 
 import "${name}.so" as "${name}";
-#include "mod_sahtrace.odl";
 
 requires "NetModel.Intf.[Alias=='ip-loopback'].";
 requires "Devices.Device.";

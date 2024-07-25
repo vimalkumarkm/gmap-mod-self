@@ -70,7 +70,7 @@
 #include <malloc.h>
 #include <string.h>
 
-#define ME "self"
+#define ME "mod-self"
 
 /**
  * @file Creates all local devices (self-device, bridges, and ethernet ports).

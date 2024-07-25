@@ -68,7 +68,7 @@
 #include <malloc.h>
 #include <string.h>
 
-#define ME "selfDev"
+#define ME "mod-self"
 #define ACTIVE_SOURCE "gmap-mod-self"
 #define ACTIVE_PRIORITY 100
 

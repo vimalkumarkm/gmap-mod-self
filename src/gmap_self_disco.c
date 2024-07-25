@@ -74,7 +74,7 @@
 #include <malloc.h>
 #include <string.h>
 
-#define ME "discoBr"
+#define ME "mod-self"
 
 
 typedef struct {
@@ -348,6 +348,9 @@ bool gmap_self_disco_start(gmap_self_disco_t* disco) {
 
     disco->bridge_disco_query = netmodel_openQuery_getIntfs("ip-loopback", "gmap-self", "bridge", netmodel_traverse_all, s_on_bridge_list_cbf, disco);
     when_null_trace(disco->bridge_disco_query, exit, ERROR, "Error creating query");
+
+    // Trace-log to be able to diagnose very rare case of query not opening if it happens again.
+    SAH_TRACEZ_WARNING(ME, "Successfully opened netmodel query for receiving list of bridges");
 
     retval = true;
 exit:
