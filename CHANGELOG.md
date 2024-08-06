@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.7.2 - 2024-08-06(09:39:09 +0000)
+
+### Fixes
+
+- Fix on ubus-only startup sometimes postponed forever
+
 ## Release v1.7.1 - 2024-07-25(09:04:34 +0000)
 
 ### Fixes
