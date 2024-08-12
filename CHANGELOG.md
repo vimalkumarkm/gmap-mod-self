@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.7.3 - 2024-08-12(13:59:07 +0000)
+
+### Other
+
+- - add WDS support
+
 ## Release v1.7.2 - 2024-08-06(09:39:09 +0000)
 
 ### Fixes
