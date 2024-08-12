@@ -128,6 +128,7 @@ bool gmap_self_eth_new(gmap_self_eth_t** eth, gmap_self_bridge_t* bridge, const 
     when_null_trace((*eth)->name, error, ERROR, "Out of mem");
 
     is_wifi = netmodel_hasFlag(name, "ssid", NULL, netmodel_traverse_this);
+    is_wifi |= netmodel_hasFlag(name, "wds", NULL, netmodel_traverse_this);
 
     status = amxc_string_setf(&tags, "self lan protected mac %s interface", is_wifi ? "wifi vap" : "eth");
     when_failed_trace(status, error, ERROR, "Out of mem");
