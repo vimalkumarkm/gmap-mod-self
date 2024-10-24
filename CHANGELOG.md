@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.7.4 - 2024-10-24(10:23:29 +0000)
+
+### Other
+
+- CLONE - [Devices > icon]'Unkown' is displayed for VMS device
+
 ## Release v1.7.3 - 2024-08-12(13:59:07 +0000)
 
 ### Other
