@@ -325,7 +325,7 @@ static void s_create_bridge(gmap_self_disco_t* disco, const char* bridge_name) {
     amxc_htable_insert(&disco->disco_bridges, bridge_name, &disco_bridge->it);
 
     // Note: calls callback immediately, so set up all data structures above.
-    disco_bridge->eth_list_query = netmodel_openQuery_getIntfs(bridge_name, "gmap-self", "eth_intf || ssid || wds", netmodel_traverse_down, s_on_eth_list_cbf, disco);
+    disco_bridge->eth_list_query = netmodel_openQuery_getIntfs(bridge_name, "gmap-self", "eth_intf || ssid || wds || moca", netmodel_traverse_down, s_on_eth_list_cbf, disco);
     when_null_trace(disco_bridge->eth_list_query, error, ERROR, "Error creating query");
 
 
