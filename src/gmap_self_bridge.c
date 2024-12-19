@@ -65,7 +65,6 @@
 #include <amxs/amxs.h>
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
-#include <netmodel/common_api.h>
 #include <gmap/gmap_devices.h>
 #include <gmap/extensions/ip/gmap_ext_ipaddress.h>
 #include <gmap/extensions/ip/gmap_ext_ip_devices.h>
@@ -75,20 +74,6 @@
 
 #define ME "mod-self"
 #define LINK_DATASOURCE "mod-self"
-
-/**
- * Bookkeeping for synchronization of fields between NetModel and gMap for one bridge.
- *
- * When a bridge is deleted, this bookkeeping can be cleaned up without
- * affecting other bridges (by calling @ref gmap_self_bridge_delete).
- */
-struct gmap_self_bridge {
-    amxs_sync_ctx_t* sync_ctx;
-    /** Note: referenced to by `query_mac_sync` and `query_ip_sync`. */
-    char* name;
-    netmodel_query_t* query_mac_sync;
-    netmodel_query_t* query_ip_sync;
-};
 
 /**
  *

@@ -79,6 +79,7 @@ extern "C" {
  */
 char* PRIVATE gmap_self_util_get_netmodel_rel_path(const char* netmodel_name);
 char* PRIVATE gmap_self_util_get_gmap_rel_path(const char* name_gmap);
+char* PRIVATE gmap_self_util_get_gmap_abs_path(const char* name_gmap);
 
 /**
  * amxs callback that calls gmap's "setActive" instead of writing to "Active".

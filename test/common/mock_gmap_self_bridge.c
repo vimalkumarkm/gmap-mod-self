@@ -79,11 +79,11 @@
 
 bool __wrap_gmap_self_bridge_new(gmap_self_bridge_t** bridge, gmap_self_selfdev_t* selfdev, const char* name) {
     mock_gmap_self_bridge_t* mock_bridge = (mock_gmap_self_bridge_t*) mock();
-    assert_string_equal(name, mock_bridge->name);
+    assert_string_equal(name, mock_bridge->bridge.name);
     assert_ptr_equal(selfdev, mock_bridge->selfdev);
     assert_non_null(bridge);
     if(!mock_bridge->fail_on_create) {
-        *bridge = (gmap_self_bridge_t*) mock_bridge;
+        *bridge = &mock_bridge->bridge;
         assert_null(mock_bridge->let_valgrind_find_leaks);
         mock_bridge->let_valgrind_find_leaks = calloc(1, 1);
         return true;
@@ -101,7 +101,7 @@ void __wrap_gmap_self_bridge_delete(gmap_self_bridge_t** bridge, bool also_destr
     if((bridge == NULL) || (*bridge == NULL)) {
         return;
     }
-    mock_gmap_self_bridge_t* mock_bridge = (mock_gmap_self_bridge_t*) *bridge;
+    mock_gmap_self_bridge_t* mock_bridge = amxc_container_of(*bridge, mock_gmap_self_bridge_t, bridge);
     if(also_destroy_in_gmap) {
         mock_bridge->deletion_count++;
     }
@@ -112,7 +112,7 @@ void __wrap_gmap_self_bridge_delete(gmap_self_bridge_t** bridge, bool also_destr
 }
 
 const char* __wrap_gmap_self_bridge_name(gmap_self_bridge_t* bridge) {
-    mock_gmap_self_bridge_t* mock_bridge = (mock_gmap_self_bridge_t*) bridge;
-    return mock_bridge->name;
+    mock_gmap_self_bridge_t* mock_bridge = amxc_container_of(bridge, mock_gmap_self_bridge_t, bridge);
+    return mock_bridge->bridge.name;
 }
 

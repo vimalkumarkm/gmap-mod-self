@@ -136,11 +136,33 @@ leave:
 
 char* gmap_self_util_get_gmap_rel_path(const char* name_gmap) {
     amxc_string_t rel_path_gmap;
-    amxc_string_init(&rel_path_gmap, 0);
+    char* rel_path_return = NULL;
+
     when_str_empty_trace(name_gmap, error, ERROR, "EMPTY");
 
+    amxc_string_init(&rel_path_gmap, 0);
     amxc_string_setf(&rel_path_gmap, "Device.%s.", name_gmap);
-    return amxc_string_take_buffer(&rel_path_gmap);
+    rel_path_return = amxc_string_take_buffer(&rel_path_gmap);
+    amxc_string_clean(&rel_path_gmap);
+
+    return rel_path_return;
+
+error:
+    return NULL;
+}
+
+char* gmap_self_util_get_gmap_abs_path(const char* name_gmap) {
+    amxc_string_t abs_path_gmap;
+    char* abs_path_return = NULL;
+
+    when_str_empty_trace(name_gmap, error, ERROR, "EMPTY");
+
+    amxc_string_init(&abs_path_gmap, 0);
+    amxc_string_setf(&abs_path_gmap, "Devices.Device.%s.", name_gmap);
+    abs_path_return = amxc_string_take_buffer(&abs_path_gmap);
+    amxc_string_clean(&abs_path_gmap);
+
+    return abs_path_return;
 
 error:
     return NULL;

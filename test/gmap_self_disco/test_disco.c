@@ -89,8 +89,8 @@ void test_gmap_self_disco_appear_bridge(UNUSED void** state) {
     mock_netmodel_query_t query_lo = {0};
     mock_netmodel_query_t query_br1 = {0};
     mock_netmodel_query_t query_br2 = {0};
-    mock_gmap_self_bridge_t bridge1 = {.name = "bridge1", .selfdev = selfdev };
-    mock_gmap_self_bridge_t bridge2 = {.name = "bridge2", .selfdev = selfdev };
+    mock_gmap_self_bridge_t bridge1 = {.bridge.name = (char*) "bridge1", .selfdev = selfdev };
+    mock_gmap_self_bridge_t bridge2 = {.bridge.name = (char*) "bridge2", .selfdev = selfdev };
 
     // GIVEN a running discovery
     mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &query_lo);
@@ -145,7 +145,7 @@ void test_gmap_self_disco_bridge_from_start(UNUSED void** state) {
     gmap_self_disco_t* disco = NULL;
     gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
     mock_netmodel_query_t query_br1 = {0};
-    mock_gmap_self_bridge_t bridge1 = {.name = "bridge1", .selfdev = selfdev };
+    mock_gmap_self_bridge_t bridge1 = {.bridge.name = (char*) "bridge1", .selfdev = selfdev };
 
     // GIVEN a disco, and a netmodel query that will trigger callback
     //       immediately upon query creation and not after eventloop was re-entered.
@@ -176,7 +176,7 @@ void test_gmap_self_disco_appear_bridge_fail_create(UNUSED void** state) {
     gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
     mock_netmodel_query_t query_lo = {0};
     mock_netmodel_query_t query_br1 = {0};
-    mock_gmap_self_bridge_t bridge1 = {.name = "bridge1", .selfdev = selfdev};
+    mock_gmap_self_bridge_t bridge1 = {.bridge.name = (char*) "bridge1", .selfdev = selfdev};
 
     // GIVEN a running discovery
     mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &query_lo);
@@ -219,9 +219,9 @@ static void s_create_some_bridges(gmap_self_selfdev_t* selfdev, some_bridges_t* 
     queries->br1.selfdev = selfdev;
     queries->br2.selfdev = selfdev;
     queries->br3.selfdev = selfdev;
-    queries->br1.name = "bridge1";
-    queries->br2.name = "bridge2";
-    queries->br3.name = "bridge3";
+    queries->br1.bridge.name = (char*) "bridge1";
+    queries->br2.bridge.name = (char*) "bridge2";
+    queries->br3.bridge.name = (char*) "bridge3";
     mock_netmodel_expect_openQuery_getIntfs("bridge1", "eth_intf || ssid || wds || moca", "down", &queries->query_br1);
     mock_gmap_self_bridge_expect_new(&queries->br1);
     mock_netmodel_expect_openQuery_getIntfs("bridge2", "eth_intf || ssid || wds || moca", "down", &queries->query_br2);
@@ -263,7 +263,7 @@ void test_gmap_self_disco_appear_eth(UNUSED void** state) {
     gmap_self_disco_t* disco = NULL;
     gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
     some_bridges_t bridges = {0};
-    mock_gmap_self_eth_t my_port = {.name = "my_port", .bridge = &bridges.br2 };
+    mock_gmap_self_eth_t my_port = {.eth.name = (char*) "my_port", .eth.bridge = &bridges.br2.bridge };
 
     // GIVEN discovery with some bridges
     mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
@@ -287,7 +287,7 @@ void test_gmap_self_disco_appear_vap(UNUSED void** state) {
     gmap_self_disco_t* disco = NULL;
     gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
     some_bridges_t bridges = {0};
-    mock_gmap_self_eth_t my_port = {.name = "ssid-vap2g0priv", .bridge = &bridges.br2, .is_wifi = true};
+    mock_gmap_self_eth_t my_port = {.eth.name = (char*) "ssid-vap2g0priv", .eth.bridge = &bridges.br2.bridge, .is_wifi = true};
 
     // GIVEN discovery with some bridges
     mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
@@ -310,8 +310,8 @@ void test_gmap_self_disco_eth_from_start(UNUSED void** state) {
     bool ok = false;
     gmap_self_disco_t* disco = NULL;
     gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
-    mock_gmap_self_bridge_t mock_bridge = {.name = "my_bridge", .selfdev = selfdev };
-    mock_gmap_self_eth_t mock_eth = {.name = "my_port", .bridge = &mock_bridge };
+    mock_gmap_self_bridge_t mock_bridge = {.bridge.name = (char*) "my_bridge", .selfdev = selfdev };
+    mock_gmap_self_eth_t mock_eth = {.eth.name = (char*) "my_port", .eth.bridge = &mock_bridge.bridge };
 
     // GIVEN a search-ethernet-ports and a search-bridge netmodel query that upon opening
     //       immediately calls its callback
@@ -340,8 +340,8 @@ void test_gmap_self_disco_move_eth_first_remove_received(UNUSED void** state) {
     gmap_self_disco_t* disco = NULL;
     gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
     some_bridges_t bridges = {0};
-    mock_gmap_self_eth_t fixed_port = {.name = "fixed_port", .bridge = &bridges.br1 };
-    mock_gmap_self_eth_t movable_port = {.name = "movable_port", .bridge = &bridges.br1 };
+    mock_gmap_self_eth_t fixed_port = {.eth.name = (char*) "fixed_port", .eth.bridge = &bridges.br1.bridge };
+    mock_gmap_self_eth_t movable_port = {.eth.name = (char*) "movable_port", .eth.bridge = &bridges.br1.bridge };
 
     // GIVEN bridge discovery with some eth ports
     mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
@@ -378,8 +378,8 @@ void test_gmap_self_disco_move_eth_first_add_received(UNUSED void** state) {
     gmap_self_disco_t* disco = NULL;
     gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
     some_bridges_t bridges = {0};
-    mock_gmap_self_eth_t fixed_port = {.name = "fixed_port", .bridge = &bridges.br1 };
-    mock_gmap_self_eth_t movable_port = {.name = "movable_port", .bridge = &bridges.br1 };
+    mock_gmap_self_eth_t fixed_port = {.eth.name = (char*) "fixed_port", .eth.bridge = &bridges.br1.bridge };
+    mock_gmap_self_eth_t movable_port = {.eth.name = (char*) "movable_port", .eth.bridge = &bridges.br1.bridge };
 
     // GIVEN bridge discovery with some eth ports
     mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
@@ -412,7 +412,7 @@ void test_gmap_self_disco_remove_eth(UNUSED void** state) {
     gmap_self_disco_t* disco = NULL;
     gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
     some_bridges_t bridges = {0};
-    mock_gmap_self_eth_t ethport = {.name = "port", .bridge = &bridges.br1 };
+    mock_gmap_self_eth_t ethport = {.eth.name = (char*) "port", .eth.bridge = &bridges.br1.bridge };
 
     // GIVEN bridge discovery with an eth port
     mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
@@ -441,7 +441,7 @@ void test_gmap_self_disco_brige_of_eth_disappears(UNUSED void** state) {
     // GIVEN bridge discovery with an eth port
     bool ok = false;
     some_bridges_t bridges = {0};
-    mock_gmap_self_eth_t ethport = {.name = "port", .bridge = &bridges.br1 };
+    mock_gmap_self_eth_t ethport = {.eth.name = (char*) "port", .eth.bridge = &bridges.br1.bridge };
     gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
     gmap_self_disco_t* disco = NULL;
     mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);

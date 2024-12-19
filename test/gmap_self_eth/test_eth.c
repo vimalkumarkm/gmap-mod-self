@@ -98,8 +98,8 @@ void test_gmap_self_eth_new__normal_case(UNUSED void** state) {
     gmap_self_eth_t* eth = NULL;
     mock_netmodel_query_t mac_query = {.key = "somedev", .value = "12:34:56:ab:cd:ef" };
     // bridge:
-    mock_gmap_self_bridge_t mock_bridge = {.name = "bridge-lan_bridge" };
-    gmap_self_bridge_t* bridge = (gmap_self_bridge_t*) &mock_bridge;
+    mock_gmap_self_bridge_t mock_bridge = {.bridge.name = (char*) "bridge-lan_bridge" };
+    gmap_self_bridge_t* bridge = (gmap_self_bridge_t*) &mock_bridge.bridge;
     // eth in netmodel:
     mock_netmodel_expect_openQuery_getParameters("ethIntf-ETH1", "MACAddress", NULL, "up", &mac_query);
     s_create_netmodel_eth_dev();
@@ -142,8 +142,8 @@ void test_gmap_self_eth_new__vap(UNUSED void** state) {
     gmap_self_eth_t* eth = NULL;
     mock_netmodel_query_t mac_query = {.key = "somedev", .value = "12:34:56:ab:cd:ef" };
     // bridge:
-    mock_gmap_self_bridge_t mock_bridge = {.name = "bridge-lan_bridge" };
-    gmap_self_bridge_t* bridge = (gmap_self_bridge_t*) &mock_bridge;
+    mock_gmap_self_bridge_t mock_bridge = {.bridge.name = (char*) "bridge-lan_bridge" };
+    gmap_self_bridge_t* bridge = &mock_bridge.bridge;
     // eth in netmodel:
     mock_netmodel_expect_openQuery_getParameters("ssid-vap2g0priv", "MACAddress", NULL, "up", &mac_query);
     s_create_netmodel_vap();
@@ -173,7 +173,7 @@ void test_gmap_self_eth_new__vap(UNUSED void** state) {
     mock_gmap_assert_device_param_string("ssid-vap2g0priv", "PhysAddress", "12:34:56:ab:cd:ef");
     mock_gmap_assert_device_param_uint32("ssid-vap2g0priv", "NetDevIndex", 27);
     mock_gmap_assert_device_param_string("ssid-vap2g0priv", "NetDevName", "wlan2");
-    mock_gmap_assert_device_param_string("ssid-vap2g0priv", "Layer1Interface", "Device.WiFi.SSID.2.");
+    mock_gmap_assert_device_param_string("ssid-vap2g0priv", "Layer1Interface", "Device.WiFi.Radio.1");
 
     gmap_self_eth_delete(&eth);
 }
@@ -181,8 +181,8 @@ void test_gmap_self_eth_new__vap(UNUSED void** state) {
 void test_gmap_self_eth_new__create_dev_failed(UNUSED void** state) {
     bool ok = false;
     gmap_self_eth_t* eth = NULL;
-    mock_gmap_self_bridge_t mock_bridge = {.name = "bridge-lan_bridge" };
-    gmap_self_bridge_t* bridge = (gmap_self_bridge_t*) &mock_bridge;
+    mock_gmap_self_bridge_t mock_bridge = {.bridge.name = (char*) "bridge-lan_bridge" };
+    gmap_self_bridge_t* bridge = &mock_bridge.bridge;
     // GIVEN an ethernet port in netmodel
     s_create_netmodel_eth_dev();
 
@@ -208,10 +208,10 @@ void test_gmap_self_eth_set_bridge__replace(UNUSED void** state) {
     bool ok = false;
     gmap_self_eth_t* eth = NULL;
     mock_netmodel_query_t mac_query = {0 };
-    mock_gmap_self_bridge_t mock_bridge1 = {.name = "bridge1" };
-    gmap_self_bridge_t* bridge1 = (gmap_self_bridge_t*) &mock_bridge1;
-    mock_gmap_self_bridge_t mock_bridge2 = {.name = "bridge2" };
-    gmap_self_bridge_t* bridge2 = (gmap_self_bridge_t*) &mock_bridge2;
+    mock_gmap_self_bridge_t mock_bridge1 = {.bridge.name = (char*) "bridge1" };
+    gmap_self_bridge_t* bridge1 = &mock_bridge1.bridge;
+    mock_gmap_self_bridge_t mock_bridge2 = {.bridge.name = (char*) "bridge2" };
+    gmap_self_bridge_t* bridge2 = &mock_bridge2.bridge;
     // GIVEN an ethernet port
     s_create_netmodel_eth_dev();
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "ssid", NULL, netmodel_traverse_this, false);
@@ -240,9 +240,9 @@ void test_gmap_self_eth_set_bridge__replace(UNUSED void** state) {
 void test_gmap_self_eth_set_bridge__unlink(UNUSED void** state) {
     bool ok = false;
     gmap_self_eth_t* eth = NULL;
-    mock_gmap_self_bridge_t mock_bridge1 = {.name = "bridge1" };
+    mock_gmap_self_bridge_t mock_bridge1 = {.bridge.name = (char*) "bridge1" };
     mock_netmodel_query_t mac_query = {.key = "somedev", .value = "12:34:56:ab:cd:ef" };
-    gmap_self_bridge_t* bridge1 = (gmap_self_bridge_t*) &mock_bridge1;
+    gmap_self_bridge_t* bridge1 = &mock_bridge1.bridge;
     // GIVEN an ethernet port
     s_create_netmodel_eth_dev();
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "ssid", NULL, netmodel_traverse_this, false);
@@ -273,8 +273,8 @@ void test_gmap_self_eth_set_bridge__first_bridge(UNUSED void** state) {
     mock_netmodel_query_t mac_query = {0 };
     // GIVEN an ethernet port without bridge, and a bridge
     // bridge:
-    mock_gmap_self_bridge_t mock_bridge1 = {.name = "bridge1" };
-    gmap_self_bridge_t* bridge1 = (gmap_self_bridge_t*) &mock_bridge1;
+    mock_gmap_self_bridge_t mock_bridge1 = {.bridge.name = (char*) "bridge1" };
+    gmap_self_bridge_t* bridge1 = &mock_bridge1.bridge;
     // eth port without bridge:
     s_create_netmodel_eth_dev();
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "ssid", NULL, netmodel_traverse_this, false);
@@ -328,9 +328,9 @@ void test_gmap_self_eth_set_bridge__no_op_no_bridge(UNUSED void** state) {
 void test_gmap_self_eth_set_bridge__no_op_bridge(UNUSED void** state) {
     bool ok = false;
     gmap_self_eth_t* eth = NULL;
-    mock_gmap_self_bridge_t mock_bridge1 = {.name = "bridge1" };
+    mock_gmap_self_bridge_t mock_bridge1 = {.bridge.name = (char*) "bridge1" };
     mock_netmodel_query_t mac_query = {.key = "somedev", .value = "12:34:56:ab:cd:ef" };
-    gmap_self_bridge_t* bridge1 = (gmap_self_bridge_t*) &mock_bridge1;
+    gmap_self_bridge_t* bridge1 = &mock_bridge1.bridge;
     // GIVEN an ethernet port with a bridge
     s_create_netmodel_eth_dev();
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "ssid", NULL, netmodel_traverse_this, false);

@@ -76,6 +76,43 @@
 #define ME "mod-self"
 #define LINK_DATASOURCE "mod-self"
 
+
+static amxs_status_t interfacepath_param_cb(UNUSED const amxs_sync_entry_t* entry,
+                                            UNUSED amxs_sync_direction_t direction,
+                                            amxc_var_t* data,
+                                            void* priv) {
+    amxc_string_t wifi_path;
+    amxs_status_t ret = amxs_status_ok;
+    gmap_self_eth_t* eth = (gmap_self_eth_t*) priv;
+    char* gmap_path = gmap_self_util_get_gmap_abs_path(eth->name);
+
+    amxc_string_init(&wifi_path, 0);
+    amxc_string_set(&wifi_path, GETP_CHAR(data, "parameters.Layer1Interface"));
+    amxc_string_replace(&wifi_path, "Device.", "", 1);
+
+    if(eth->sync_ctx_wifi) {
+        amxs_sync_ctx_delete(&(eth->sync_ctx_wifi));
+        eth->sync_ctx_wifi = NULL;
+    }
+
+    ret = amxs_sync_ctx_new(&(eth->sync_ctx_wifi), amxc_string_get(&wifi_path, 0), gmap_path, AMXS_SYNC_ONLY_A_TO_B);
+    ret |= amxs_sync_ctx_add_new_param(eth->sync_ctx_wifi, "LowerLayers", "Layer1Interface", 0, amxs_sync_param_copy_trans_cb, gmap_self_util_set_action_cb, NULL);
+    when_failed_trace(ret, exit, ERROR, "amxs_sync failed for '%s%s' to '%s%s'", amxc_string_get(&wifi_path, 0), "LowerLayers", gmap_path, "Layer1Interface");
+
+    ret |= amxs_sync_ctx_start_sync(eth->sync_ctx_wifi);
+    when_failed_trace(ret, exit, ERROR, "Failed starting sync");
+
+exit:
+    if((ret != amxs_status_ok) && eth->sync_ctx_wifi) {
+        amxs_sync_ctx_delete(&(eth->sync_ctx_wifi));
+        eth->sync_ctx_wifi = NULL;
+    }
+    amxc_string_clean(&wifi_path);
+    free(gmap_path);
+
+    return ret;
+}
+
 static bool s_start_sync_params(gmap_self_eth_t* eth, bool is_wifi) {
     bool retval = false;
     bool ok = true;
@@ -91,14 +128,21 @@ static bool s_start_sync_params(gmap_self_eth_t* eth, bool is_wifi) {
 
     status = amxs_sync_object_add_new_param(sync_obj, "Status", "Active", 0, amxs_sync_param_copy_trans_cb, gmap_self_util_active_sync_action_cb, NULL);
     when_failed_trace(status, exit, ERROR, "Failed add param sync Status->Active on '%s'", eth_name);
+
     if(!is_wifi) {
-        ok &= gmap_self_util_sync_obj_add(sync_obj, "CurrentBitRate", NULL);
-        ok &= gmap_self_util_sync_obj_add(sync_obj, "MaxBitRateEnabled", "MaxBitRateSupported");
+        ok = ok && gmap_self_util_sync_obj_add(sync_obj, "CurrentBitRate", NULL);
+        ok = ok && gmap_self_util_sync_obj_add(sync_obj, "MaxBitRateEnabled", "MaxBitRateSupported");
     }
-    ok &= gmap_self_util_sync_obj_add(sync_obj, "NetDevIndex", NULL);
-    ok &= gmap_self_util_sync_obj_add(sync_obj, "NetDevName", NULL);
-    ok &= gmap_self_util_sync_obj_add(sync_obj, "InterfacePath", "Layer1Interface");
+    ok = ok && gmap_self_util_sync_obj_add(sync_obj, "NetDevIndex", NULL);
+    ok = ok && gmap_self_util_sync_obj_add(sync_obj, "NetDevName", NULL);
     when_false_trace(ok, exit, ERROR, "Failed add sync param(s) on '%s'", eth_name);
+
+    if(is_wifi) {
+        ok = ok && (amxs_status_ok == amxs_sync_object_add_new_param(sync_obj, "InterfacePath", "Layer1Interface", 0, amxs_sync_param_copy_trans_cb, interfacepath_param_cb, eth));
+    } else {
+        ok = ok && gmap_self_util_sync_obj_add(sync_obj, "InterfacePath", "Layer1Interface");
+    }
+    when_false_trace(ok, exit, ERROR, "Failed add sync Layer1Interface on '%s'", eth_name);
 
     status = amxs_sync_ctx_start_sync(eth->sync_ctx);
     when_failed_trace(status, exit, ERROR, "Failed starting sync");
@@ -109,7 +153,12 @@ static bool s_start_sync_params(gmap_self_eth_t* eth, bool is_wifi) {
 
     retval = true;
 exit:
+    if((!ok || (status != amxs_status_ok)) && eth->sync_ctx) {
+        amxs_sync_ctx_delete(&(eth->sync_ctx));
+        eth->sync_ctx = NULL;
+    }
     free(netmodel_path);
+
     return retval;
 }
 
@@ -163,6 +212,9 @@ void gmap_self_eth_delete(gmap_self_eth_t** eth) {
     netmodel_closeQuery((*eth)->query_mac_sync);
     (*eth)->query_mac_sync = NULL;
 
+    if((*eth)->sync_ctx_wifi) {
+        amxs_sync_ctx_delete(&(*eth)->sync_ctx_wifi);
+    }
     amxs_sync_ctx_delete(&(*eth)->sync_ctx);
 
     free((*eth)->name);

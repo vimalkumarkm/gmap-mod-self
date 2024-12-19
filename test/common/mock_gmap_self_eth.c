@@ -80,11 +80,12 @@
 
 bool __wrap_gmap_self_eth_new(gmap_self_eth_t** eth, gmap_self_bridge_t* bridge, const char* name) {
     mock_gmap_self_eth_t* mock_eth = (mock_gmap_self_eth_t*) mock();
-    assert_string_equal(name, mock_eth->name);
-    assert_ptr_equal(bridge, mock_eth->bridge);
+
+    assert_string_equal(name, mock_eth->eth.name);
+    assert_ptr_equal(bridge, mock_eth->eth.bridge);
     assert_non_null(eth);
     if(!mock_eth->fail_on_create) {
-        *eth = (gmap_self_eth_t*) mock_eth;
+        *eth = &mock_eth->eth;
         assert_null(mock_eth->let_valgrind_find_leaks);
         mock_eth->let_valgrind_find_leaks = calloc(1, 1);
         return true;
@@ -102,7 +103,7 @@ void __wrap_gmap_self_eth_delete(gmap_self_eth_t** self_eth) {
     if((self_eth == NULL) || (*self_eth == NULL)) {
         return;
     }
-    mock_gmap_self_eth_t* mock_eth = (mock_gmap_self_eth_t*) *self_eth;
+    mock_gmap_self_eth_t* mock_eth = amxc_container_of(*self_eth, mock_gmap_self_eth_t, eth);
     mock_eth->deletion_count++;
 
     assert_non_null(mock_eth->let_valgrind_find_leaks);
@@ -122,8 +123,9 @@ void __wrap_gmap_self_eth_delete_it(const char* name UNUSED, amxc_llist_it_t* it
 
 gmap_self_bridge_t* __wrap_gmap_self_eth_bridge(gmap_self_eth_t* eth) {
     assert_non_null(eth);
-    mock_gmap_self_eth_t* mock_eth = (mock_gmap_self_eth_t*) eth;
-    return (gmap_self_bridge_t*) mock_eth->bridge;
+
+    mock_gmap_self_eth_t* mock_eth = amxc_container_of(eth, mock_gmap_self_eth_t, eth);
+    return (gmap_self_bridge_t*) mock_eth->eth.bridge;
 }
 
 void __wrap_gmap_self_eth_set_bridge(gmap_self_eth_t* eth, gmap_self_bridge_t* bridge) {
@@ -138,6 +140,6 @@ void mock_gmap_self_eth_expect_set_bridge(mock_gmap_self_eth_t* eth, mock_gmap_s
 }
 
 const char* __wrap_gmap_self_eth_name(gmap_self_eth_t* eth) {
-    mock_gmap_self_eth_t* mock_eth = (mock_gmap_self_eth_t*) eth;
-    return mock_eth->name;
+    assert_non_null(eth);
+    return eth->name;
 }

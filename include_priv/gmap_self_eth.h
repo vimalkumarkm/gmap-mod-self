@@ -85,6 +85,7 @@ struct gmap_self_eth {
     amxc_htable_it_t it;
     /** PRIVATE */
     amxs_sync_ctx_t* sync_ctx;
+    amxs_sync_ctx_t* sync_ctx_wifi;
     /** PRIVATE. Note: referenced to by `query_mac_sync`. */
     char* name;
     /** PRIVATE. Bridge this eth is linked to (used to avoid spamming gmap with setLink() calls) */

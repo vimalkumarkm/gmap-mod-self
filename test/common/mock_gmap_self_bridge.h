@@ -78,7 +78,8 @@
  *   callbacks for pointers to pointers.
  */
 typedef struct {
-    const char* name;
+    gmap_self_bridge_t bridge;
+
     bool fail_on_create;
     gmap_self_selfdev_t* selfdev;
     /** allow inspecting if deletion occurred *at a certain point* */

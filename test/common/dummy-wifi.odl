@@ -1,0 +1,57 @@
+%define {
+    object WiFi {
+        object SSID[]{            
+            string Status{
+                default "Down";
+            }
+            
+            datetime LastStatusChangeTimeStamp;
+
+            %unique %key string Alias;
+            
+
+            string CustomAlias;
+
+            string Name;
+
+            string Description {
+                userflags %upc;
+            }
+
+            string CustomNetDevName;
+            
+
+            uint32 LastChange;
+
+            string LowerLayers{
+                default "";
+            }
+            
+            uint32 Index;
+            
+            string BSSID;
+            
+            string MACAddress;
+
+            string SSID{
+                default "SSID_NOT_SET";
+            }
+            
+            int32 MLDUnit{
+                default -1;
+            }
+
+            bool Enable{
+                default false;
+            }
+        }
+    }
+}
+
+%populate {
+    object WiFi.SSID {
+        instance add(2, "vap2g0priv"){
+            parameter LowerLayers = "Device.WiFi.Radio.1";
+        }
+    }
+}

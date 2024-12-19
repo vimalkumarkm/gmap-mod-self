@@ -66,12 +66,26 @@ extern "C" {
 #endif
 
 #include "gmap_self_types.h"
+#include <netmodel/common_api.h>
 #include <amxc/amxc.h>
 #include <amxs/amxs_types.h>
 #include <amxc/amxc_macros.h>
 #include <stdbool.h>
 
 
+/**
+ * Bookkeeping for synchronization of fields between NetModel and gMap for one bridge.
+ *
+ * When a bridge is deleted, this bookkeeping can be cleaned up without
+ * affecting other bridges (by calling @ref gmap_self_bridge_delete).
+ */
+struct gmap_self_bridge {
+    amxs_sync_ctx_t* sync_ctx;
+    /** Note: referenced to by `query_mac_sync` and `query_ip_sync`. */
+    char* name;
+    netmodel_query_t* query_mac_sync;
+    netmodel_query_t* query_ip_sync;
+};
 
 /**
  * @file Synchronization from NetModel to gMap for one bridge.

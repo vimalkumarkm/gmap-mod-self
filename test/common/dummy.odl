@@ -31,3 +31,4 @@
 
 include "dummy-netmodel.odl";
 include "dummy-gmap.odl";
+include "dummy-wifi.odl";

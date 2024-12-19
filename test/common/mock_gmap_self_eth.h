@@ -74,14 +74,11 @@
 
 /** transparent type */
 typedef struct {
-    amxc_htable_it_t it;
-    /** name expected on create */
-    const char* name;
+    gmap_self_eth_t eth;
+
     bool fail_on_create;
     /** allow inspecting if deletion occurred *at a certain point* */
     int32_t deletion_count;
-    /** bridge expected on creation of port, or value after changing bridge */
-    mock_gmap_self_bridge_t* bridge;
     /** whether the interface is a vap, not an ethernet port */
     bool is_wifi;
 
