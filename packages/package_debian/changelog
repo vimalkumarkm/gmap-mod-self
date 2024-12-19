@@ -1,3 +1,9 @@
+gmap-mod-self (1.7.5) unstable; urgency=medium
+
+  * [Hosts] Incorrect Layer1Interface for Wi-Fi hosts
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 19 Dec 2024 08:51:42 +0000
+
 gmap-mod-self (1.7.4) unstable; urgency=medium
 
   * CLONE - [Devices > icon]'Unkown' is displayed for VMS device

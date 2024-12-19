@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.7.5 - 2024-12-19(08:51:42 +0000)
+
+### Other
+
+- [Hosts] Incorrect Layer1Interface for Wi-Fi hosts
+
 ## Release v1.7.4 - 2024-10-24(10:23:29 +0000)
 
 ### Other
