@@ -108,6 +108,8 @@ void test_gmap_self_eth_new__normal_case(UNUSED void** state) {
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "ssid", NULL, netmodel_traverse_this, false);
     // EXPECT netmodel will say the interface is not a wds interface
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "wds", NULL, netmodel_traverse_this, false);
+    // EXPECT netmodel will say the interface is not a moca interface
+    mock_netmodel_expect_hasFlag("ethIntf-ETH1", "moca", NULL, netmodel_traverse_this, false);
 
     // EXPECT the ethernet port device in gmap to be created, with correct name, flags
     mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", true, NULL, true);
@@ -150,8 +152,6 @@ void test_gmap_self_eth_new__vap(UNUSED void** state) {
 
     // EXPECT netmodel will say the interface is a wifi interface
     mock_netmodel_expect_hasFlag("ssid-vap2g0priv", "ssid", NULL, netmodel_traverse_this, true);
-    // EXPECT netmodel will say the interface is not a wds interface
-    mock_netmodel_expect_hasFlag("ssid-vap2g0priv", "wds", NULL, netmodel_traverse_this, false);
 
     // EXPECT the vap in gmap to be created, with correct name, flags
     mock_gmap_expect_createDevice("ssid-vap2g0priv", "gmap-self", "self lan protected mac wifi vap interface", true, NULL, true);
@@ -178,6 +178,51 @@ void test_gmap_self_eth_new__vap(UNUSED void** state) {
     gmap_self_eth_delete(&eth);
 }
 
+void test_gmap_self_eth_new__moca(UNUSED void** state) {
+    // GIVEN an eth in netmodel, a bridge
+    bool ok = false;
+    gmap_self_eth_t* eth = NULL;
+    mock_netmodel_query_t mac_query = {.key = "somedev", .value = "12:34:56:ab:cd:ef" };
+    // bridge:
+    mock_gmap_self_bridge_t mock_bridge = {.bridge.name = (char*) "bridge-lan_bridge" };
+    gmap_self_bridge_t* bridge = (gmap_self_bridge_t*) &mock_bridge.bridge;
+    // eth in netmodel:
+    mock_netmodel_expect_openQuery_getParameters("mocaIntf-MOCA0", "MACAddress", NULL, "up", &mac_query);
+    s_create_netmodel_eth_dev();
+
+    // EXPECT netmodel will say the interface is not a wifi interface
+    mock_netmodel_expect_hasFlag("mocaIntf-MOCA0", "ssid", NULL, netmodel_traverse_this, false);
+    // EXPECT netmodel will say the interface is not a wds interface
+    mock_netmodel_expect_hasFlag("mocaIntf-MOCA0", "wds", NULL, netmodel_traverse_this, false);
+    // EXPECT netmodel will say the interface is a moca interface
+    mock_netmodel_expect_hasFlag("mocaIntf-MOCA0", "moca", NULL, netmodel_traverse_this, true);
+
+    // EXPECT the ethernet port device in gmap to be created, with correct name, flags
+    mock_gmap_expect_createDevice("mocaIntf-MOCA0", "gmap-self", "self lan protected mac moca interface", true, NULL, true);
+
+    // EXPECT "Active" field of device to be set
+    mock_gmap_expect_setActive("mocaIntf-MOCA0", true, true);
+
+    // EXPECT bridge to be parent of ethernet port
+    mock_gmap_expect_linkAdd("bridge-lan_bridge", "mocaIntf-MOCA0", NULL, "mod-self", true);
+
+
+    // WHEN asking to create the device in gmap
+    ok = gmap_self_eth_new(&eth, bridge, "mocaIntf-MOCA0");
+    handle_events();
+
+    // THEN the CurrentBitRate etc fields are synced
+    assert_true(ok);
+    assert_non_null(eth);
+    mock_gmap_assert_device_param_uint32("mocaIntf-MOCA0", "MaxBitRateSupported", 1);
+    mock_gmap_assert_device_param_string("mocaIntf-MOCA0", "PhysAddress", "12:34:56:ab:cd:ef");
+    mock_gmap_assert_device_param_uint32("mocaIntf-MOCA0", "NetDevIndex", 12);
+    mock_gmap_assert_device_param_string("mocaIntf-MOCA0", "NetDevName", "eth5");
+    mock_gmap_assert_device_param_string("mocaIntf-MOCA0", "Layer1Interface", "Device.MoCA.Interface.1.");
+
+    gmap_self_eth_delete(&eth);
+}
+
 void test_gmap_self_eth_new__create_dev_failed(UNUSED void** state) {
     bool ok = false;
     gmap_self_eth_t* eth = NULL;
@@ -190,6 +235,8 @@ void test_gmap_self_eth_new__create_dev_failed(UNUSED void** state) {
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "ssid", NULL, netmodel_traverse_this, false);
     // EXPECT netmodel will say the interface is not a wds interface
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "wds", NULL, netmodel_traverse_this, false);
+    // EXPECT netmodel will say the interface is not a moca interface
+    mock_netmodel_expect_hasFlag("ethIntf-ETH1", "moca", NULL, netmodel_traverse_this, false);
 
     // EXPECT the ethernet port gmap device creation to fail
     mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", true, NULL, false);
@@ -217,6 +264,9 @@ void test_gmap_self_eth_set_bridge__replace(UNUSED void** state) {
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "ssid", NULL, netmodel_traverse_this, false);
     // EXPECT netmodel will say the interface is not a wds interface
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "wds", NULL, netmodel_traverse_this, false);
+    // EXPECT netmodel will say the interface is not a moca interface
+    mock_netmodel_expect_hasFlag("ethIntf-ETH1", "moca", NULL, netmodel_traverse_this, false);
+
     mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", true, NULL, true);
     mock_gmap_expect_linkAdd("bridge1", "ethIntf-ETH1", NULL, "mod-self", true);
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
@@ -248,6 +298,9 @@ void test_gmap_self_eth_set_bridge__unlink(UNUSED void** state) {
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "ssid", NULL, netmodel_traverse_this, false);
     // EXPECT netmodel will say the interface is not a wds interface
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "wds", NULL, netmodel_traverse_this, false);
+    // EXPECT netmodel will say the interface is not a moca interface
+    mock_netmodel_expect_hasFlag("ethIntf-ETH1", "moca", NULL, netmodel_traverse_this, false);
+
     mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", true, NULL, true);
     mock_gmap_expect_linkAdd("bridge1", "ethIntf-ETH1", NULL, "mod-self", true);
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
@@ -280,6 +333,9 @@ void test_gmap_self_eth_set_bridge__first_bridge(UNUSED void** state) {
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "ssid", NULL, netmodel_traverse_this, false);
     // EXPECT netmodel will say the interface is not a wds interface
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "wds", NULL, netmodel_traverse_this, false);
+    // EXPECT netmodel will say the interface is not a moca interface
+    mock_netmodel_expect_hasFlag("ethIntf-ETH1", "moca", NULL, netmodel_traverse_this, false);
+
     mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", true, NULL, true);
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
     mock_netmodel_expect_openQuery_getParameters("ethIntf-ETH1", "MACAddress", NULL, "up", &mac_query);
@@ -309,6 +365,9 @@ void test_gmap_self_eth_set_bridge__no_op_no_bridge(UNUSED void** state) {
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "ssid", NULL, netmodel_traverse_this, false);
     // EXPECT netmodel will say the interface is not a wds interface
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "wds", NULL, netmodel_traverse_this, false);
+    // EXPECT netmodel will say the interface is not a moca interface
+    mock_netmodel_expect_hasFlag("ethIntf-ETH1", "moca", NULL, netmodel_traverse_this, false);
+
     mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", true, NULL, true);
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
     mock_netmodel_expect_openQuery_getParameters("ethIntf-ETH1", "MACAddress", NULL, "up", &mac_query);
@@ -336,6 +395,9 @@ void test_gmap_self_eth_set_bridge__no_op_bridge(UNUSED void** state) {
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "ssid", NULL, netmodel_traverse_this, false);
     // EXPECT netmodel will say the interface is not a wds interface
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "wds", NULL, netmodel_traverse_this, false);
+    // EXPECT netmodel will say the interface is not a moca interface
+    mock_netmodel_expect_hasFlag("ethIntf-ETH1", "moca", NULL, netmodel_traverse_this, false);
+
     mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", true, NULL, true);
     mock_gmap_expect_linkAdd("bridge1", "ethIntf-ETH1", NULL, "mod-self", true);
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
@@ -362,6 +424,9 @@ void test_gmap_self_eth_delete_it(UNUSED void** state) {
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "ssid", NULL, netmodel_traverse_this, false);
     // EXPECT netmodel will say the interface is not a wds interface
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "wds", NULL, netmodel_traverse_this, false);
+    // EXPECT netmodel will say the interface is not a moca interface
+    mock_netmodel_expect_hasFlag("ethIntf-ETH1", "moca", NULL, netmodel_traverse_this, false);
+
     mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", true, NULL, true);
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
     mock_netmodel_expect_openQuery_getParameters("ethIntf-ETH1", "MACAddress", NULL, "up", &mac_query);

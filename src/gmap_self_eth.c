@@ -167,6 +167,7 @@ bool gmap_self_eth_new(gmap_self_eth_t** eth, gmap_self_bridge_t* bridge, const 
     bool ok = false;
     int status = -1;
     bool is_wifi = false;
+    const char* interface_type = NULL;
     amxc_string_init(&tags, 32);
     when_null_trace(eth, error, ERROR, "NULL");
     when_str_empty_trace(name, error, ERROR, "Invalid argument");
@@ -176,10 +177,16 @@ bool gmap_self_eth_new(gmap_self_eth_t** eth, gmap_self_bridge_t* bridge, const 
     (*eth)->name = strdup(name);
     when_null_trace((*eth)->name, error, ERROR, "Out of mem");
 
-    is_wifi = netmodel_hasFlag(name, "ssid", NULL, netmodel_traverse_this);
-    is_wifi |= netmodel_hasFlag(name, "wds", NULL, netmodel_traverse_this);
+    if(netmodel_hasFlag(name, "ssid", NULL, netmodel_traverse_this) || netmodel_hasFlag(name, "wds", NULL, netmodel_traverse_this)) {
+        interface_type = "wifi vap";
+        is_wifi = true;
+    } else if(netmodel_hasFlag(name, "moca", NULL, netmodel_traverse_this)) {
+        interface_type = "moca";
+    } else {
+        interface_type = "eth";
+    }
 
-    status = amxc_string_setf(&tags, "self lan protected mac %s interface", is_wifi ? "wifi vap" : "eth");
+    status = amxc_string_setf(&tags, "self lan protected mac %s interface", interface_type);
     when_failed_trace(status, error, ERROR, "Out of mem");
 
     // Create:
