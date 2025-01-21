@@ -102,5 +102,36 @@
                 }
             }
         }
+        instance add("bridge-eth_port5") {
+            parameter Name="eth5";
+            parameter Flags="bridgeport enabled inbridge up";
+            object ULIntf {
+                instance add(){
+                    parameter Name="bridge-lan_bridge";
+                }
+            }
+            object LLIntf {
+                instance add(){
+                    parameter Name="mocaIntf-MOCA0";
+                }
+            }
+        }
+        instance add("mocaIntf-MOCA0") {
+            /* note: "Name" is not unique. "Alias" is. */
+            parameter Name="eth5";
+            parameter Flags="moca netdev enabled netdev-bound netdev-up";
+            parameter InterfaceAlias="MOCA0";
+            parameter InterfacePath="Device.MoCA.Interface.1.";
+            parameter Status=true;
+            parameter MaxBitRateEnabled=1;
+            
+            parameter NetDevIndex=12;
+            parameter NetDevName="eth5";
+            object ULIntf {
+                instance add(){
+                    parameter Name="bridge-eth_port5";
+                }
+            }
+        }
     }
 }
