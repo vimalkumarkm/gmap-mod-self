@@ -72,6 +72,7 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test_setup_teardown(test_gmap_self_eth_new__normal_case, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_eth_new__vap, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_eth_new__moca, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_eth_new__create_dev_failed, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_eth_set_bridge__replace, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_eth_set_bridge__unlink, test_setup, test_teardown),
