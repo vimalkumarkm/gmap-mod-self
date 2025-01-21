@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.7.6 - 2025-01-21(12:16:33 +0000)
+
+### Other
+
+- adapt synt to prpl-foundation
+- CLONE - [VZ_CHR2FA_WNC][Webui] X_VZ-COM_ConnectionInterface="1" Connected on Coax
+
 ## Release v1.7.5 - 2024-12-19(08:51:42 +0000)
 
 ### Other

@@ -1,3 +1,10 @@
+gmap-mod-self (1.7.6) unstable; urgency=medium
+
+  * adapt synt to prpl-foundation
+  * CLONE - [VZ_CHR2FA_WNC][Webui] X_VZ-COM_ConnectionInterface="1" Connected on Coax
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 21 Jan 2025 12:16:34 +0000
+
 gmap-mod-self (1.7.5) unstable; urgency=medium
 
   * [Hosts] Incorrect Layer1Interface for Wi-Fi hosts
