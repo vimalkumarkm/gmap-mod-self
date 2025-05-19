@@ -252,11 +252,10 @@ void gmap_self_eth_set_bridge(gmap_self_eth_t* eth, gmap_self_bridge_t* new_brid
 
     when_true(old_bridge == new_bridge, exit); // no-op.
 
-    if(old_bridge != NULL) {
-        gmap_devices_linkRemove(gmap_self_bridge_name(old_bridge), gmap_self_eth_name(eth), LINK_DATASOURCE);
-    }
     if(new_bridge != NULL) {
-        gmap_devices_linkAdd(gmap_self_bridge_name(new_bridge), gmap_self_eth_name(eth), NULL, LINK_DATASOURCE, 0);
+        gmap_devices_linkReplace(gmap_self_bridge_name(new_bridge), gmap_self_eth_name(eth), NULL, LINK_DATASOURCE, 0);
+    } else if(old_bridge != NULL) {
+        gmap_devices_linkRemove(gmap_self_bridge_name(old_bridge), gmap_self_eth_name(eth), LINK_DATASOURCE);
     }
     eth->bridge = new_bridge;
 

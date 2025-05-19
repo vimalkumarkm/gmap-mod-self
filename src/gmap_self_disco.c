@@ -229,6 +229,31 @@ exit:
 }
 
 /**
+ * Sometimes, it is possible that an interface linked to some bridge is only
+ * linked through a vlan interface. Such links must be ignored.
+ */
+static void s_filter_nonvlan_eths(amxc_var_t* out,
+                                  const gmap_self_bridge_t* bridge,
+                                  const amxc_var_t* in) {
+    amxc_var_for_each(intf, in) {
+        const char* eth_name = amxc_var_constcast(cstring_t, intf);
+        bool keep = true;
+        amxc_var_t* vlan_itfs = netmodel_getIntfs(eth_name, "vlan", netmodel_traverse_up);
+        amxc_var_for_each(vlan, vlan_itfs) {
+            const char* vlan_name = amxc_var_constcast(cstring_t, vlan);
+            if(netmodel_isLinkedTo(vlan_name, bridge->name, netmodel_traverse_up)) {
+                keep = false;
+                break;
+            }
+        }
+        if(keep) {
+            amxc_var_add(cstring_t, out, eth_name);
+        }
+        amxc_var_delete(&vlan_itfs);
+    }
+}
+
+/**
  * Adds eth ports of `netmodel_eths` that are not yet in `bridge`.
  *
  * If the eth port exist in another bridge, or is orphaned (has no bridge), moves it to this bridge.
@@ -292,6 +317,11 @@ static void s_on_eth_list_cbf(const char* query_path, const amxc_var_t* netmodel
     gmap_self_bridge_t* bridge = NULL;
     gmap_self_disco_bridge_t* disco_bridge = NULL;
     char* bridge_name = NULL;
+    amxc_var_t nonvlan_eths;
+
+    amxc_var_init(&nonvlan_eths);
+    amxc_var_set_type(&nonvlan_eths, AMXC_VAR_ID_LIST);
+
     when_null_trace(disco, exit, ERROR, "NULL");
     when_null_trace(query_path, exit, ERROR, "NULL");
     when_null_trace(netmodel_eths, exit, ERROR, "NULL");
@@ -306,10 +336,13 @@ static void s_on_eth_list_cbf(const char* query_path, const amxc_var_t* netmodel
     bridge = disco_bridge->bridge;
     when_null_trace(bridge, exit, ERROR, "NULL");
 
-    s_create_or_move_appearing_eths(disco, bridge, netmodel_eths);
-    s_unlink_disappearing_eths(disco, bridge, netmodel_eths);
+    s_filter_nonvlan_eths(&nonvlan_eths, bridge, netmodel_eths);
+
+    s_create_or_move_appearing_eths(disco, bridge, &nonvlan_eths);
+    s_unlink_disappearing_eths(disco, bridge, &nonvlan_eths);
 
 exit:
+    amxc_var_clean(&nonvlan_eths);
     free(bridge_name);
     return;
 }
