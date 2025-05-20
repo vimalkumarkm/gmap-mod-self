@@ -75,5 +75,7 @@ void test_gmap_self_disco_move_eth_first_remove_received(void** state);
 void test_gmap_self_disco_move_eth_first_add_received(void** state);
 void test_gmap_self_disco_remove_eth(void** state);
 void test_gmap_self_disco_brige_of_eth_disappears(void** state);
+void test_gmap_self_disco_vlan_link_ignored(void** state);
+void test_gmap_self_disco_vlan_link_other_bridge(void** state);
 
 #endif

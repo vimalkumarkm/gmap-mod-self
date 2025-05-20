@@ -53,5 +53,6 @@ MOCK_WRAP += gmap_devices_linkAdd \
              netmodel_get_amxb_bus \
              netmodel_initialize \
              netmodel_hasFlag \
+             netmodel_isLinkedTo \
 
 LDFLAGS += -g $(addprefix $(WRAP_FUNC),$(MOCK_WRAP))
