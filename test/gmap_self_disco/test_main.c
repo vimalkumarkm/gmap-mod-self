@@ -81,6 +81,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_gmap_self_disco_move_eth_first_remove_received, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_disco_move_eth_first_add_received, test_setup, test_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_self_disco_remove_eth, test_setup, test_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_self_disco_brige_of_eth_disappears, test_setup, test_teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

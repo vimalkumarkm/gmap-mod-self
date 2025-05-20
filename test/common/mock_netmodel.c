@@ -136,12 +136,39 @@ void mock_netmodel_expect_luckyIntf(const char* const expect_interface,
     will_return(__wrap_netmodel_luckyIntf, strdup(return_value));
 }
 
-amxc_var_t* __wrap_netmodel_getIntfs(const char* const interface UNUSED,
-                                     const char* const flag UNUSED,
-                                     const char* const traverse UNUSED) {
+amxc_var_t* __wrap_netmodel_getIntfs(const char* const interface,
+                                     const char* const flag,
+                                     const char* const traverse) {
+    amxc_var_t* rv = NULL;
+    if((traverse == NULL) || (0 != strcmp(traverse, netmodel_traverse_up))) {
+        fail_msg("Do not use getIntfs because the interfaces are not available close to startup");
+    }
 
-    fail_msg("do not use getIntfs because the interfaces are not available close to startup");
-    return NULL;
+    rv = (amxc_var_t*) mock();
+    check_expected(interface);
+    check_expected(flag);
+
+    return rv;
+}
+
+void mock_netmodel_expect_getIntfs(const char* const target,
+                                   const char* const flag,
+                                   const char** const return_values) {
+    amxc_var_t* result;
+
+    expect_string(__wrap_netmodel_getIntfs, interface, target);
+    expect_string(__wrap_netmodel_getIntfs, flag, flag);
+
+    amxc_var_new(&result);
+    assert_non_null(result);
+    amxc_var_set_type(result, AMXC_VAR_ID_LIST);
+    if(return_values != NULL) {
+        for(const char** ptr = return_values; *ptr != NULL; ++ptr) {
+            assert_non_null(amxc_var_add(cstring_t, result, *ptr));
+        }
+    }
+
+    will_return(__wrap_netmodel_getIntfs, result);
 }
 
 
