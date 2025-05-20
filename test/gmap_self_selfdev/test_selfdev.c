@@ -81,7 +81,7 @@ void test_gmap_self_selfdev_create__normal_case(UNUSED void** state) {
     gmap_self_selfdev_t* selfdev = NULL;
 
     // GIVEN populated deviceinfo
-    test_setup_parse_odl("../common/data/deviceinfo.odl");
+    amxut_dm_load_odl("../common/data/deviceinfo.odl");
 
     // EXPECT gmap device creation will happen with correct key, disco-source and tags
     mock_gmap_expect_createDevice("my_selfdev_name", "gmap-self", "self protected physical hgw", true, NULL, true);
@@ -91,7 +91,7 @@ void test_gmap_self_selfdev_create__normal_case(UNUSED void** state) {
 
     // WHEN creating a selfdev
     ok = gmap_self_selfdev_new(&selfdev, "my_selfdev_name", GMAP_SELF_SELFDEV_DEVTYPE_HGW);
-    handle_events();
+    amxut_bus_handle_events();
 
     // THEN it synced the fields into gmap's HGW device
     assert_true(ok);
@@ -111,7 +111,7 @@ void test_gmap_self_selfdev_create__repeater(UNUSED void** state) {
     gmap_self_selfdev_t* selfdev = NULL;
 
     // GIVEN populated deviceinfo
-    test_setup_parse_odl("../common/data/deviceinfo.odl");
+    amxut_dm_load_odl("../common/data/deviceinfo.odl");
 
     // EXPECT gmap device creation will happen without "hgw" tag
     mock_gmap_expect_createDevice("selfbox", "gmap-self", "self protected physical", true, NULL, true);
@@ -121,7 +121,7 @@ void test_gmap_self_selfdev_create__repeater(UNUSED void** state) {
 
     // WHEN creating a selfdev with wifirepeater type
     ok = gmap_self_selfdev_new(&selfdev, "selfbox", GMAP_SELF_SELFDEV_DEVTYPE_WIFIREPEATER);
-    handle_events();
+    amxut_bus_handle_events();
 
     // THEN it synced the fields into gmap's wifirepeater device
     assert_true(ok);
@@ -141,7 +141,7 @@ void test_gmap_self_selfdev_create__fail_device_creation(UNUSED void** state) {
     bool ok = false;
 
     // GIVEN populated deviceinfo
-    test_setup_parse_odl("../common/data/deviceinfo.odl");
+    amxut_dm_load_odl("../common/data/deviceinfo.odl");
 
     // EXPECT gmap device creation will fail
     mock_gmap_expect_createDevice("my_selfdev_name", "gmap-self", "self protected physical hgw", true, NULL, false);

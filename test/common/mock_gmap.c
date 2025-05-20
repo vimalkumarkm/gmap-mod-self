@@ -93,7 +93,7 @@ void __wrap_gmap_client_init(amxb_bus_ctx_t* bus_ctx) {
 }
 
 amxb_bus_ctx_t* __wrap_gmap_get_bus_ctx(void) {
-    return test_setup_bus_ctx();
+    return amxut_bus_ctx();
 }
 
 bool __wrap_gmap_devices_createDevice(const char* key,
@@ -110,7 +110,7 @@ bool __wrap_gmap_devices_createDevice(const char* key,
 
     // If success, actually create it in the datamodel because amxs expects it.
     if(rv) {
-        amxd_object_t* template_obj = amxd_dm_findf(test_setup_dm(), "Devices.Device.");
+        amxd_object_t* template_obj = amxd_dm_findf(amxut_bus_dm(), "Devices.Device.");
         amxd_object_t* obj = NULL;
         assert_non_null(template_obj);
 
@@ -441,7 +441,7 @@ amxd_status_t __wrap_gmap_ip_device_get_addresses(const char* key, amxc_var_t* t
     check_expected(key);
     const char* addresses_json_file = (const char*) mock();
     if(addresses_json_file != NULL) {
-        amxc_var_t* ret = dummy_read_json_from_file(addresses_json_file);
+        amxc_var_t* ret = amxut_util_read_json_from_file(addresses_json_file);
         assert_non_null(ret);
         amxc_var_copy(target_addresses, ret);
         amxc_var_delete(&ret);

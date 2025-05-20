@@ -93,7 +93,7 @@ void test_gmap_self_bridge_new__normal_case(UNUSED void** state) {
     // selfdev:
     selfdev = test_setup_create_selfdev();
     // bridge in netmodel:
-    test_setup_parse_odl("../common/data/netmodel-data.odl");
+    amxut_dm_load_odl("../common/data/netmodel-data.odl");
     mock_netmodel_expect_openQuery_getParameters("bridge-lan_bridge", "MACAddress", NULL, "up", &mac_query);
     mock_netmodel_expect_openQuery_getAddrs("bridge-lan_bridge", NULL, "up", &ip_query);
 
@@ -131,7 +131,7 @@ void test_gmap_self_bridge_new__mac_is_late(UNUSED void** state) {
 
     // GIVEN a bridge that does not know its mac address yet
     selfdev = test_setup_create_selfdev();
-    test_setup_parse_odl("../common/data/netmodel-data.odl");
+    amxut_dm_load_odl("../common/data/netmodel-data.odl");
     mock_netmodel_expect_openQuery_getParameters("bridge-lan_bridge", "MACAddress", NULL, "up", &mac_query);
     mock_netmodel_expect_openQuery_getAddrs("bridge-lan_bridge", NULL, "up", &ip_query);
     mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
@@ -161,7 +161,7 @@ void test_gmap_self_bridge__mac_changes(UNUSED void** state) {
 
     // GIVEN a bridge with a mac
     selfdev = test_setup_create_selfdev();
-    test_setup_parse_odl("../common/data/netmodel-data.odl");
+    amxut_dm_load_odl("../common/data/netmodel-data.odl");
     mock_netmodel_expect_openQuery_getParameters("bridge-lan_bridge", "MACAddress", NULL, "up", &mac_query);
     mock_netmodel_expect_openQuery_getAddrs("bridge-lan_bridge", NULL, "up", &ip_query);
     mock_gmap_ip_device_get_addresses("bridge-lan_bridge", "gmap-mockdata-empty-addresses.json");
@@ -198,7 +198,7 @@ void test_gmap_self_bridge_new__device_creation_failure(UNUSED void** state) {
     // selfdev:
     selfdev = test_setup_create_selfdev();
     // bridge in netmodel:
-    test_setup_parse_odl("../common/data/netmodel-data.odl");
+    amxut_dm_load_odl("../common/data/netmodel-data.odl");
 
     // EXPECT the device in gmap creation will fail
     mock_gmap_expect_createDevice("bridge-lan_bridge", "gmap-self", "self lan protected mac interface bridge ipv4 ipv6", true, NULL, false);
@@ -224,7 +224,7 @@ void test_gmap_self_bridge_new__bridge_has_ip(UNUSED void** state) {
     // selfdev:
     selfdev = test_setup_create_selfdev();
     // bridge in netmodel:
-    test_setup_parse_odl("../common/data/netmodel-data.odl");
+    amxut_dm_load_odl("../common/data/netmodel-data.odl");
     mock_netmodel_expect_openQuery_getParameters("bridge-lan_bridge", "MACAddress", NULL, "up", &mac_query);
 
     // EXPECT the bridge to be given an IP in gmap
@@ -254,7 +254,7 @@ static void s_new_bridge(gmap_self_bridge_t** bridge, gmap_self_selfdev_t** self
     // selfdev:
     *selfdev = test_setup_create_selfdev();
     // bridge in netmodel:
-    test_setup_parse_odl("../common/data/netmodel-data.odl");
+    amxut_dm_load_odl("../common/data/netmodel-data.odl");
     mock_netmodel_expect_openQuery_getParameters("bridge-lan_bridge", "MACAddress", NULL, "up", mac_query);
     mock_netmodel_expect_openQuery_getAddrs("bridge-lan_bridge", NULL, "up", ip_query);
 

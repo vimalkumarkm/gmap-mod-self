@@ -84,12 +84,12 @@
 #include <amxs/amxs.h>
 
 static void s_create_netmodel_eth_dev() {
-    test_setup_parse_odl("../common/data/netmodel-data.odl");
-    assert_dm_i32("NetModel.Intf.ethIntf-ETH1.", "CurrentBitRate", 1000);
+    amxut_dm_load_odl("../common/data/netmodel-data.odl");
+    amxut_dm_param_equals_int32_t("NetModel.Intf.ethIntf-ETH1.", "CurrentBitRate", 1000);
 }
 
 static void s_create_netmodel_vap() {
-    test_setup_parse_odl("../common/data/netmodel-data-vap.odl");
+    amxut_dm_load_odl("../common/data/netmodel-data-vap.odl");
 }
 
 void test_gmap_self_eth_new__normal_case(UNUSED void** state) {
@@ -123,7 +123,7 @@ void test_gmap_self_eth_new__normal_case(UNUSED void** state) {
 
     // WHEN asking to create the device in gmap
     ok = gmap_self_eth_new(&eth, bridge, "ethIntf-ETH1");
-    handle_events();
+    amxut_bus_handle_events();
 
     // THEN the CurrentBitRate etc fields are synced
     assert_true(ok);
@@ -165,7 +165,7 @@ void test_gmap_self_eth_new__vap(UNUSED void** state) {
 
     // WHEN asking to create the vap in gmap
     ok = gmap_self_eth_new(&eth, bridge, "ssid-vap2g0priv");
-    handle_events();
+    amxut_bus_handle_events();
 
     // THEN the fields are synced
     assert_true(ok);
@@ -209,7 +209,7 @@ void test_gmap_self_eth_new__moca(UNUSED void** state) {
 
     // WHEN asking to create the device in gmap
     ok = gmap_self_eth_new(&eth, bridge, "mocaIntf-MOCA0");
-    handle_events();
+    amxut_bus_handle_events();
 
     // THEN the CurrentBitRate etc fields are synced
     assert_true(ok);
@@ -415,7 +415,7 @@ void test_gmap_self_eth_set_bridge__no_op_bridge(UNUSED void** state) {
 
 void test_gmap_self_eth_delete_it(UNUSED void** state) {
     // GIVEN a hashtable of eth ports
-    test_setup_parse_odl("../common/data/netmodel-data.odl");
+    amxut_dm_load_odl("../common/data/netmodel-data.odl");
     gmap_self_eth_t* eth = NULL;
     mock_netmodel_query_t mac_query = {0 };
     amxc_htable_t htable;

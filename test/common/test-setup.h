@@ -64,32 +64,25 @@
 #define __COMMON_TEST_SETUP_H__
 
 #include "gmap_self_selfdev.h"
-#include <yajl/yajl_gen.h>
 
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
-#include <amxj/amxj_variant.h>
 
 #include <amxd/amxd_types.h>
 #include <amxo/amxo.h>
 
 #include <amxb/amxb.h>
 
+#include <amxut/amxut_bus.h>
+#include <amxut/amxut_dm.h>
+#include <amxut/amxut_util.h>
+
 int test_setup(void** state);
 int test_teardown(void** state);
 
-void handle_events(void);
-void assert_dm_i32(const char* path, const char* parameter, int32_t expected_value);
-void assert_dm_ui32(const char* path, const char* parameter, uint32_t expected_value);
-void assert_dm_str(const char* path, const char* parameter, const char* expected_value);
-void test_setup_parse_odl(const char* odl_file_name);
-amxo_parser_t* test_setup_parser(void);
-amxd_dm_t* test_setup_dm(void);
-amxb_bus_ctx_t* test_setup_bus_ctx(void);
-
 gmap_self_selfdev_t* test_setup_create_selfdev(void);
 
-#endif // __COMMON_MOCK_H__
+#endif // __COMMON_TEST_SETUP_H__
 
 
 

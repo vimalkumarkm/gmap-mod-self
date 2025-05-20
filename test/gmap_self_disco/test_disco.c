@@ -97,7 +97,7 @@ void test_gmap_self_disco_appear_bridge(UNUSED void** state) {
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
-    handle_events();
+    amxut_bus_handle_events();
 
     // EXPECT a new bridge to be created
     mock_gmap_self_bridge_expect_new(&bridge1);
@@ -129,7 +129,7 @@ void test_gmap_self_disco_appear_disallowed_bridge(UNUSED void** state) {
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
-    handle_events();
+    amxut_bus_handle_events();
 
     // EXPECT no new bridge to be created
 
@@ -164,7 +164,7 @@ void test_gmap_self_disco_bridge_from_start(UNUSED void** state) {
     // WHEN starting disco
     ok = gmap_self_disco_start(disco);
     assert_true(ok);
-    handle_events();
+    amxut_bus_handle_events();
 
     gmap_self_disco_delete(&disco);
     gmap_self_selfdev_delete(&selfdev);
@@ -183,7 +183,7 @@ void test_gmap_self_disco_appear_bridge_fail_create(UNUSED void** state) {
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
-    handle_events();
+    amxut_bus_handle_events();
 
     // EXPECT it will fail to create a new bridge
     bridge1.fail_on_create = true;
@@ -229,7 +229,7 @@ static void s_create_some_bridges(gmap_self_selfdev_t* selfdev, some_bridges_t* 
     mock_netmodel_expect_openQuery_getIntfs("bridge3", "eth_intf || ssid || wds || moca", "down", &queries->query_br3);
     mock_gmap_self_bridge_expect_new(&queries->br3);
     mock_netmodel_call_getintf_callback(&queries->query_lo, "bridge1", "bridge2", "bridge3");
-    handle_events();
+    amxut_bus_handle_events();
 }
 
 void test_gmap_self_disco_disappear_bridge(UNUSED void** state) {
@@ -338,7 +338,7 @@ void test_gmap_self_disco_eth_from_start(UNUSED void** state) {
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
-    handle_events();
+    amxut_bus_handle_events();
 
     gmap_self_disco_delete(&disco);
     gmap_self_selfdev_delete(&selfdev);

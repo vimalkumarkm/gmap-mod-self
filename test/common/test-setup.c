@@ -69,6 +69,7 @@
 #include <cmocka.h>
 
 #include <amxut/amxut_bus.h>
+#include <amxut/amxut_dm.h>
 #include "mock_gmap.h"
 #include "mock_netmodel.h"
 
@@ -91,98 +92,17 @@
 
 #define DUMMY_TEST_ODL "../common/dummy.odl"
 
-amxo_parser_t* test_setup_parser(void) {
-    return amxut_bus_parser();
-}
-
-amxd_dm_t* test_setup_dm(void) {
-    return amxut_bus_dm();
-}
-
-amxb_bus_ctx_t* test_setup_bus_ctx(void) {
-    return amxut_bus_ctx();
-}
-
-void handle_events(void) {
-    amxut_bus_handle_events();
-}
-
-/** note: also works for name-based paths, not just index-based */
-static amxc_var_t* s_get_param(const char* path, const char* param_name) {
-    amxc_var_t params_with_path;
-    amxc_var_t* params = NULL;
-    amxc_var_t* value = NULL;
-    amxc_var_t* value_copy = NULL;
-    int rv = 0;
-    amxc_var_init(&params_with_path);
-
-    rv = amxb_get(test_setup_bus_ctx(), path, 0, &params_with_path, 1);
-    if(rv != 0) {
-        fail_msg("Cannot find '%s'", path);
-    }
-    params = amxc_var_get_first(amxc_var_get_first(&params_with_path));
-    value = GET_ARG(params, param_name);
-    if(value == NULL) {
-        fail_msg("Cannot find parameter '%s' in '%s'", param_name, path);
-    }
-    amxc_var_new(&value_copy);
-    amxc_var_copy(value_copy, value);
-    amxc_var_clean(&params_with_path);
-
-    return value_copy;
-}
-
-void assert_dm_i32(const char* path, const char* parameter, int32_t expected_value) {
-    amxc_var_t* var = s_get_param(path, parameter);
-    int32_t actual_value = 0;
-
-    if(AMXC_VAR_ID_INT32 != amxc_var_type_of(var)) {
-        fail_msg("Unexpected type for %s.%s : %d", path, parameter, amxc_var_type_of(var));
-    }
-    actual_value = amxc_var_constcast(int32_t, var);
-    assert_int_equal(expected_value, actual_value);
-    amxc_var_delete(&var);
-}
-
-void assert_dm_ui32(const char* path, const char* parameter, uint32_t expected_value) {
-    amxc_var_t* var = s_get_param(path, parameter);
-    uint32_t actual_value = 0;
-    if(AMXC_VAR_ID_UINT32 != amxc_var_type_of(var)) {
-        fail_msg("Unexpected type for %s.%s : %d", path, parameter, amxc_var_type_of(var));
-    }
-
-    actual_value = amxc_var_constcast(uint32_t, var);
-    assert_int_equal(expected_value, actual_value);
-    amxc_var_delete(&var);
-}
-
-void assert_dm_str(const char* path, const char* parameter, const char* expected_value) {
-    amxc_var_t* var = s_get_param(path, parameter);
-    if(AMXC_VAR_ID_CSTRING != amxc_var_type_of(var)) {
-        fail_msg("Unexpected type for %s.%s", path, parameter);
-    }
-    const char* actual_value = amxc_var_constcast(cstring_t, var);
-    assert_string_equal(expected_value, actual_value);
-    amxc_var_delete(&var);
-}
-
-void test_setup_parse_odl(const char* odl_file_name) {
-    amxd_object_t* root_obj = amxd_dm_get_root(test_setup_dm());
-    if(0 != amxo_parser_parse_file(test_setup_parser(), odl_file_name, root_obj)) {
-        fail_msg("PARSER MESSAGE = %s", amxc_string_get(&test_setup_parser()->msg, 0));
-    }
-}
 
 int test_setup(void** state) {
     amxut_bus_setup(state);
 
-    test_setup_parse_odl(DUMMY_TEST_ODL);
+    amxut_dm_load_odl(DUMMY_TEST_ODL);
 
     mock_gmap_clear();
 
     _dummy_main(0, amxut_bus_dm(), amxut_bus_parser());
 
-    handle_events();
+    amxut_bus_handle_events();
 
     return 0;
 }

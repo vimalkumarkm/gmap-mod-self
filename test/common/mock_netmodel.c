@@ -74,7 +74,7 @@
 
 
 amxb_bus_ctx_t* __wrap_netmodel_get_amxb_bus(void) {
-    return test_setup_bus_ctx();
+    return amxut_bus_ctx();
 }
 
 bool __wrap_netmodel_initialize(void) {
@@ -219,7 +219,7 @@ netmodel_query_t* __wrap_netmodel_openQuery_getIntfs(const char* intf,
 }
 
 void mock_netmodel_call_getAddrs_callback(mock_netmodel_query_t* query, const char* data_json_file) {
-    amxc_var_t* data = dummy_read_json_from_file(data_json_file);
+    amxc_var_t* data = amxut_util_read_json_from_file(data_json_file);
     assert_non_null(data);
     query->callback(NULL, data, query->userdata);
     amxc_var_delete(&data);
@@ -305,7 +305,7 @@ void mock_netmodel_call_getintf_callback(mock_netmodel_query_t* query, const cha
     assert_true(query_path_bytes_written < (int) sizeof(query_path));
     query->callback(query_path, &bridges_intfs, query->userdata);
     amxc_var_clean(&bridges_intfs);
-    handle_events();
+    amxut_bus_handle_events();
 }
 
 netmodel_query_t* __wrap_netmodel_openQuery_getParameters(const char* intf,
@@ -364,7 +364,7 @@ void mock_netmodel_call_getParameters_callback(mock_netmodel_query_t* query, con
     amxc_var_add_new_key_cstring_t(&query_result_data, key, value);
     query->callback(NULL, &query_result_data, query->userdata);
     amxc_var_clean(&query_result_data);
-    handle_events();
+    amxut_bus_handle_events();
 }
 
 bool __wrap_netmodel_hasFlag(const char* const interface,
