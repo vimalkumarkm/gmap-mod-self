@@ -151,6 +151,29 @@ amxc_var_t* __wrap_netmodel_getIntfs(const char* const interface,
     return rv;
 }
 
+void mock_netmodel_expect_isLinkedTo(const char* const expect_interface,
+                                     const char* const expect_target,
+                                     const char* const expect_traverse,
+                                     bool return_value) {
+
+    expect_string(__wrap_netmodel_isLinkedTo, interface, expect_interface);
+    expect_string(__wrap_netmodel_isLinkedTo, target, expect_target);
+    expect_string(__wrap_netmodel_isLinkedTo, traverse, expect_traverse);
+
+    will_return(__wrap_netmodel_isLinkedTo, return_value);
+}
+
+bool __wrap_netmodel_isLinkedTo(const char* const interface,
+                                const char* const target,
+                                const char* const traverse) {
+    bool rv = (bool) mock();
+    check_expected(interface);
+    check_expected(target);
+    check_expected(traverse);
+
+    return rv;
+}
+
 void mock_netmodel_expect_getIntfs(const char* const target,
                                    const char* const flag,
                                    const char** const return_values) {

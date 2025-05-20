@@ -483,3 +483,76 @@ void test_gmap_self_disco_brige_of_eth_disappears(UNUSED void** state) {
     gmap_self_disco_delete(&disco);
     gmap_self_selfdev_delete(&selfdev);
 }
+
+void test_gmap_self_disco_vlan_link_ignored(UNUSED void** state) {
+    bool ok = false;
+    gmap_self_disco_t* disco = NULL;
+    gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
+    some_bridges_t bridges = {0};
+    const char* vlans[] = {
+        "ssid-vap2g0priv-vlan1",
+        NULL
+    };
+    /* mock_gmap_self_eth_t my_port = {
+     *     .eth.name = (char*) "ssid-vap2g0priv",
+     *     .eth.bridge = &bridges.br2.bridge,
+     *     .is_wifi = true
+     * };
+     */
+
+    // GIVEN discovery with some bridges
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
+    ok = gmap_self_disco_new(&disco, selfdev);
+    ok &= gmap_self_disco_start(disco);
+    assert_true(ok);
+    s_create_some_bridges(selfdev, &bridges);
+
+    // AND there is a VLAN-connected eth port
+    mock_netmodel_expect_getIntfs("ssid-vap2g0priv", "vlan", vlans);
+    mock_netmodel_expect_isLinkedTo("ssid-vap2g0priv-vlan1", "bridge2", "up", true);
+
+    // EXPECT no eth port to be created in gmap
+    /* mock_gmap_self_eth_expect_new(&my_port); */
+
+    // WHEN an eth port appears in netmodel
+    mock_netmodel_call_getintf_callback(&bridges.query_br2, "ssid-vap2g0priv", NULL, NULL);
+
+    gmap_self_disco_delete(&disco);
+    gmap_self_selfdev_delete(&selfdev);
+}
+
+void test_gmap_self_disco_vlan_link_other_bridge(UNUSED void** state) {
+    bool ok = false;
+    gmap_self_disco_t* disco = NULL;
+    gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
+    some_bridges_t bridges = {0};
+    const char* vlans[] = {
+        "ssid-vap2g0priv-vlan1",
+        NULL
+    };
+    mock_gmap_self_eth_t my_port = {
+        .eth.name = (char*) "ssid-vap2g0priv",
+        .eth.bridge = &bridges.br2.bridge,
+        .is_wifi = true
+    };
+
+    // GIVEN discovery with some bridges
+    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
+    ok = gmap_self_disco_new(&disco, selfdev);
+    ok &= gmap_self_disco_start(disco);
+    assert_true(ok);
+    s_create_some_bridges(selfdev, &bridges);
+
+    // AND there is a VLAN-connected eth port, but the vlan belongs to a different bridge
+    mock_netmodel_expect_getIntfs("ssid-vap2g0priv", "vlan", vlans);
+    mock_netmodel_expect_isLinkedTo("ssid-vap2g0priv-vlan1", "bridge2", "up", false);
+
+    // EXPECT no eth port to be created in gmap
+    mock_gmap_self_eth_expect_new(&my_port);
+
+    // WHEN an eth port appears in netmodel
+    mock_netmodel_call_getintf_callback(&bridges.query_br2, "ssid-vap2g0priv", NULL, NULL);
+
+    gmap_self_disco_delete(&disco);
+    gmap_self_selfdev_delete(&selfdev);
+}

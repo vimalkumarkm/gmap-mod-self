@@ -117,6 +117,15 @@ amxc_var_t* __wrap_netmodel_getIntfs(const char* const interface,
                                      const char* const flag,
                                      const char* const traverse);
 
+void mock_netmodel_expect_isLinkedTo(const char* const expect_interface,
+                                     const char* const expect_target,
+                                     const char* const expect_traverse,
+                                     bool return_value);
+
+bool __wrap_netmodel_isLinkedTo(const char* const interface,
+                                const char* const target,
+                                const char* const traverse);
+
 netmodel_query_t* __wrap_netmodel_openQuery_getIntfs(const char* intf,
                                                      const char* subscriber,
                                                      const char* flag,
