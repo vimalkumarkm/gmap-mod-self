@@ -82,7 +82,7 @@ void test_gmap_self_util_get_netmodel_rel_path__normalcase(UNUSED void** state) 
     char* rel_path = NULL;
 
     // GIVEN a netmodel containing interface "bridge-lan_bridge"
-    test_setup_parse_odl("../common/data/netmodel-data.odl");
+    amxut_dm_load_odl("../common/data/netmodel-data.odl");
 
     // WHEN retrieving the interface's path relative to "NetModel" using index-based paths
     rel_path = gmap_self_util_get_netmodel_rel_path("bridge-lan_bridge");
@@ -94,7 +94,7 @@ void test_gmap_self_util_get_netmodel_rel_path__normalcase(UNUSED void** state) 
 }
 
 void test_gmap_self_util_get_netmodel_rel_path__invalid_cases(UNUSED void** state) {
-    test_setup_parse_odl("../common/data/netmodel-data.odl");
+    amxut_dm_load_odl("../common/data/netmodel-data.odl");
 
     // No interface exists with name:
     assert_null(gmap_self_util_get_netmodel_rel_path("notfound"));
