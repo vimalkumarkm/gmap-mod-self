@@ -109,6 +109,10 @@ void mock_netmodel_expect_luckyIntf(const char* const expect_interface,
                                     const char* const expect_traverse,
                                     const char* const return_value);
 
+void mock_netmodel_expect_getIntfs(const char* const target,
+                                   const char* const flag,
+                                   const char** const return_values);
+
 amxc_var_t* __wrap_netmodel_getIntfs(const char* const interface,
                                      const char* const flag,
                                      const char* const traverse);

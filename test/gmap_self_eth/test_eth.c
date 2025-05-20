@@ -118,7 +118,7 @@ void test_gmap_self_eth_new__normal_case(UNUSED void** state) {
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
 
     // EXPECT bridge to be parent of ethernet port
-    mock_gmap_expect_linkAdd("bridge-lan_bridge", "ethIntf-ETH1", NULL, "mod-self", true);
+    mock_gmap_expect_linkReplace("bridge-lan_bridge", "ethIntf-ETH1", NULL, "mod-self", true);
 
 
     // WHEN asking to create the device in gmap
@@ -160,7 +160,7 @@ void test_gmap_self_eth_new__vap(UNUSED void** state) {
     mock_gmap_expect_setActive("ssid-vap2g0priv", true, true);
 
     // EXPECT bridge to be parent of vap
-    mock_gmap_expect_linkAdd("bridge-lan_bridge", "ssid-vap2g0priv", NULL, "mod-self", true);
+    mock_gmap_expect_linkReplace("bridge-lan_bridge", "ssid-vap2g0priv", NULL, "mod-self", true);
 
 
     // WHEN asking to create the vap in gmap
@@ -204,7 +204,7 @@ void test_gmap_self_eth_new__moca(UNUSED void** state) {
     mock_gmap_expect_setActive("mocaIntf-MOCA0", true, true);
 
     // EXPECT bridge to be parent of ethernet port
-    mock_gmap_expect_linkAdd("bridge-lan_bridge", "mocaIntf-MOCA0", NULL, "mod-self", true);
+    mock_gmap_expect_linkReplace("bridge-lan_bridge", "mocaIntf-MOCA0", NULL, "mod-self", true);
 
 
     // WHEN asking to create the device in gmap
@@ -268,15 +268,14 @@ void test_gmap_self_eth_set_bridge__replace(UNUSED void** state) {
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "moca", NULL, netmodel_traverse_this, false);
 
     mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", true, NULL, true);
-    mock_gmap_expect_linkAdd("bridge1", "ethIntf-ETH1", NULL, "mod-self", true);
+    mock_gmap_expect_linkReplace("bridge1", "ethIntf-ETH1", NULL, "mod-self", true);
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
     mock_netmodel_expect_openQuery_getParameters("ethIntf-ETH1", "MACAddress", NULL, "up", &mac_query);
     ok = gmap_self_eth_new(&eth, bridge1, "ethIntf-ETH1");
     assert_true(ok);
 
     // EXPECT gmap's upper link to change
-    mock_gmap_expect_linkRemove("bridge1", "ethIntf-ETH1", "mod-self", true);
-    mock_gmap_expect_linkAdd("bridge2", "ethIntf-ETH1", NULL, "mod-self", true);
+    mock_gmap_expect_linkReplace("bridge2", "ethIntf-ETH1", NULL, "mod-self", true);
 
     // WHEN changing bridge of the eth
     gmap_self_eth_set_bridge(eth, bridge2);
@@ -302,7 +301,7 @@ void test_gmap_self_eth_set_bridge__unlink(UNUSED void** state) {
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "moca", NULL, netmodel_traverse_this, false);
 
     mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", true, NULL, true);
-    mock_gmap_expect_linkAdd("bridge1", "ethIntf-ETH1", NULL, "mod-self", true);
+    mock_gmap_expect_linkReplace("bridge1", "ethIntf-ETH1", NULL, "mod-self", true);
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
     mock_netmodel_expect_openQuery_getParameters("ethIntf-ETH1", "MACAddress", NULL, "up", &mac_query);
     ok = gmap_self_eth_new(&eth, bridge1, "ethIntf-ETH1");
@@ -344,7 +343,7 @@ void test_gmap_self_eth_set_bridge__first_bridge(UNUSED void** state) {
     assert_null(gmap_self_eth_bridge(eth));
 
     // EXPECT gmap's upper link to be set
-    mock_gmap_expect_linkAdd("bridge1", "ethIntf-ETH1", NULL, "mod-self", true);
+    mock_gmap_expect_linkReplace("bridge1", "ethIntf-ETH1", NULL, "mod-self", true);
 
     // WHEN setting the bridge of the eth
     gmap_self_eth_set_bridge(eth, bridge1);
@@ -399,7 +398,7 @@ void test_gmap_self_eth_set_bridge__no_op_bridge(UNUSED void** state) {
     mock_netmodel_expect_hasFlag("ethIntf-ETH1", "moca", NULL, netmodel_traverse_this, false);
 
     mock_gmap_expect_createDevice("ethIntf-ETH1", "gmap-self", "self lan protected mac eth interface", true, NULL, true);
-    mock_gmap_expect_linkAdd("bridge1", "ethIntf-ETH1", NULL, "mod-self", true);
+    mock_gmap_expect_linkReplace("bridge1", "ethIntf-ETH1", NULL, "mod-self", true);
     mock_gmap_expect_setActive("ethIntf-ETH1", true, true);
     mock_netmodel_expect_openQuery_getParameters("ethIntf-ETH1", "MACAddress", NULL, "up", &mac_query);
     ok = gmap_self_eth_new(&eth, bridge1, "ethIntf-ETH1");

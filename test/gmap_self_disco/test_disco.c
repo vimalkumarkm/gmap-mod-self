@@ -272,6 +272,9 @@ void test_gmap_self_disco_appear_eth(UNUSED void** state) {
     assert_true(ok);
     s_create_some_bridges(selfdev, &bridges);
 
+    // AND there is no VLAN-connected eth port
+    mock_netmodel_expect_getIntfs("my_port", "vlan", NULL);
+
     // EXPECT an eth port to be created in gmap
     mock_gmap_self_eth_expect_new(&my_port);
 
@@ -295,6 +298,9 @@ void test_gmap_self_disco_appear_vap(UNUSED void** state) {
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
     s_create_some_bridges(selfdev, &bridges);
+
+    // AND there is no VLAN-connected eth port
+    mock_netmodel_expect_getIntfs("ssid-vap2g0priv", "vlan", NULL);
 
     // EXPECT an eth port to be created in gmap
     mock_gmap_self_eth_expect_new(&my_port);
@@ -320,6 +326,9 @@ void test_gmap_self_disco_eth_from_start(UNUSED void** state) {
     mock_netmodel_query_t query_br1 = { .intf1 = "my_port" };
     mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &query_lo);
     mock_netmodel_expect_openQuery_getIntfs("my_bridge", "eth_intf || ssid || wds || moca", "down", &query_br1);
+
+    // AND there is no VLAN-connected eth port
+    mock_netmodel_expect_getIntfs("my_port", "vlan", NULL);
 
     // EXPECT both the bridge and the eth port to be created in gmap
     mock_gmap_self_bridge_expect_new(&mock_bridge);
@@ -348,6 +357,8 @@ void test_gmap_self_disco_move_eth_first_remove_received(UNUSED void** state) {
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
+    mock_netmodel_expect_getIntfs("fixed_port", "vlan", NULL);
+    mock_netmodel_expect_getIntfs("movable_port", "vlan", NULL);
     s_create_some_bridges(selfdev, &bridges);
     mock_gmap_self_eth_expect_new(&fixed_port);
     mock_gmap_self_eth_expect_new(&movable_port);
@@ -358,6 +369,7 @@ void test_gmap_self_disco_move_eth_first_remove_received(UNUSED void** state) {
 
     // WHEN an eth port moves from bridge1 to bridge2
     //      by receiving first the info that it is not present anymore in bridge1
+    mock_netmodel_expect_getIntfs("fixed_port", "vlan", NULL);
     mock_netmodel_call_getintf_callback(&bridges.query_br1, "fixed_port", NULL, NULL);
 
     // THEN the eth dev is not deleted
@@ -367,6 +379,7 @@ void test_gmap_self_disco_move_eth_first_remove_received(UNUSED void** state) {
     mock_gmap_self_eth_expect_set_bridge(&movable_port, &bridges.br2);
 
     // WHEN the eth port moving completes by receiving the info that it is present in bridge2
+    mock_netmodel_expect_getIntfs("movable_port", "vlan", NULL);
     mock_netmodel_call_getintf_callback(&bridges.query_br2, "movable_port", NULL, NULL);
 
     gmap_self_disco_delete(&disco);
@@ -386,6 +399,8 @@ void test_gmap_self_disco_move_eth_first_add_received(UNUSED void** state) {
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
+    mock_netmodel_expect_getIntfs("fixed_port", "vlan", NULL);
+    mock_netmodel_expect_getIntfs("movable_port", "vlan", NULL);
     s_create_some_bridges(selfdev, &bridges);
     mock_gmap_self_eth_expect_new(&fixed_port);
     mock_gmap_self_eth_expect_new(&movable_port);
@@ -396,7 +411,9 @@ void test_gmap_self_disco_move_eth_first_add_received(UNUSED void** state) {
 
     // WHEN the eth port move by first receiving the info that it is present in bridge2
     //      before receiving that it is removed from bridge1
+    mock_netmodel_expect_getIntfs("movable_port", "vlan", NULL);
     mock_netmodel_call_getintf_callback(&bridges.query_br2, "movable_port", NULL, NULL);
+    mock_netmodel_expect_getIntfs("fixed_port", "vlan", NULL);
     mock_netmodel_call_getintf_callback(&bridges.query_br1, "fixed_port", NULL, NULL);
 
     // THEN the eth dev was never deleted
@@ -419,6 +436,7 @@ void test_gmap_self_disco_remove_eth(UNUSED void** state) {
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
+    mock_netmodel_expect_getIntfs("port", "vlan", NULL);
     s_create_some_bridges(selfdev, &bridges);
     mock_gmap_self_eth_expect_new(&ethport);
     mock_netmodel_call_getintf_callback(&bridges.query_br1, "port", NULL, NULL);
@@ -448,6 +466,7 @@ void test_gmap_self_disco_brige_of_eth_disappears(UNUSED void** state) {
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
+    mock_netmodel_expect_getIntfs("port", "vlan", NULL);
     s_create_some_bridges(selfdev, &bridges);
     mock_gmap_self_eth_expect_new(&ethport);
     mock_netmodel_call_getintf_callback(&bridges.query_br1, "port", NULL, NULL);
