@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.7.7 - 2025-05-22(11:15:50 +0000)
+
+### Other
+
+- - [gmap] Invalid topology for LAN ethernet devices
+
 ## Release v1.7.6 - 2025-01-21(12:16:33 +0000)
 
 ### Other

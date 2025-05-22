@@ -1,3 +1,9 @@
+gmap-mod-self (1.7.7) unstable; urgency=medium
+
+  * - [gmap] Invalid topology for LAN ethernet devices
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 22 May 2025 11:15:50 +0000
+
 gmap-mod-self (1.7.6) unstable; urgency=medium
 
   * adapt synt to prpl-foundation
