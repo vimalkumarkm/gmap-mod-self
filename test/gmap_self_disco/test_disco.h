@@ -65,9 +65,11 @@
 
 void test_gmap_self_disco_appear_bridge(void** state);
 void test_gmap_self_disco_appear_disallowed_bridge(void** state);
+void test_gmap_self_disco_appear_bridge_interface_alias(void** state);
 void test_gmap_self_disco_bridge_from_start(void** state);
 void test_gmap_self_disco_appear_bridge_fail_create(void** state);
 void test_gmap_self_disco_disappear_bridge(void** state);
+void test_gmap_self_disco_disappear_bridge_interface_alias(void** state);
 void test_gmap_self_disco_appear_eth(void** state);
 void test_gmap_self_disco_appear_vap(void** state);
 void test_gmap_self_disco_eth_from_start(void** state);

@@ -93,7 +93,7 @@ void test_gmap_self_disco_appear_bridge(UNUSED void** state) {
     mock_gmap_self_bridge_t bridge2 = {.bridge.name = (char*) "bridge2", .selfdev = selfdev };
 
     // GIVEN a running discovery
-    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &query_lo);
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -104,14 +104,18 @@ void test_gmap_self_disco_appear_bridge(UNUSED void** state) {
     mock_netmodel_expect_openQuery_getIntfs("bridge1", "eth_intf || ssid || wds || moca", "down", &query_br1);
 
     // WHEN new bridges appears
-    mock_netmodel_call_getintf_callback(&query_lo, "bridge1", NULL, NULL);
+    mock_netmodel_call_getParameters_callback(&query_lo, "bridge1", "bridge1");
 
     // EXPECT another new bridge to be created
     mock_gmap_self_bridge_expect_new(&bridge2);
     mock_netmodel_expect_openQuery_getIntfs("bridge2", "eth_intf || ssid || wds || moca", "down", &query_br2);
 
     // WHEN more bridges appears
-    mock_netmodel_call_getintf_callback(&query_lo, "bridge1", "bridge2", NULL);
+    mock_netmodel_call_getParameters_callback2(&query_lo, (mock_netmodel_parameters_pair_t[]) {
+        {"bridge1", "bridge1"},
+        {"bridge2", "bridge2"},
+        {NULL, NULL}
+    });
 
     gmap_self_disco_delete(&disco);
     gmap_self_selfdev_delete(&selfdev);
@@ -125,7 +129,7 @@ void test_gmap_self_disco_appear_disallowed_bridge(UNUSED void** state) {
     mock_netmodel_query_t query_lo = {0};
 
     // GIVEN a running discovery
-    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &query_lo);
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -134,7 +138,44 @@ void test_gmap_self_disco_appear_disallowed_bridge(UNUSED void** state) {
     // EXPECT no new bridge to be created
 
     // WHEN a bridges appears that is not allowed in Devices.Config.mod-self.Bridges
-    mock_netmodel_call_getintf_callback(&query_lo, "notallowedbridge", NULL, NULL);
+    mock_netmodel_call_getParameters_callback(&query_lo, "notallowedbridge", "notallowedbridge");
+
+    gmap_self_disco_delete(&disco);
+    gmap_self_selfdev_delete(&selfdev);
+}
+
+void test_gmap_self_disco_appear_bridge_interface_alias(UNUSED void** state) {
+    bool ok = false;
+    gmap_self_disco_t* disco = NULL;
+    // Note: this sets allowed bridges to "bridge1,bridge2,bridge3,my_bridge"
+    gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
+    mock_netmodel_query_t query_lo = {0};
+    mock_netmodel_query_t query_br1 = {0};
+    mock_gmap_self_bridge_t bridge1 = {.bridge.name = (char*) "bridge1_alias", .selfdev = selfdev };
+
+    // GIVEN a running discovery
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &query_lo);
+    ok = gmap_self_disco_new(&disco, selfdev);
+    ok &= gmap_self_disco_start(disco);
+    assert_true(ok);
+    amxut_bus_handle_events();
+
+    // EXPECT a new bridge to be created with the alias
+    mock_gmap_self_bridge_expect_new(&bridge1);
+    mock_netmodel_expect_openQuery_getIntfs("bridge1_alias", "eth_intf || ssid || wds || moca", "down", &query_br1);
+
+    // WHEN new bridges appears
+    mock_netmodel_call_getParameters_callback(&query_lo, "bridge1_alias", "bridge1");
+
+    // EXPECT no new bridge to be created
+
+    // WHEN bridges appear that are not allowed in Devices.Config.mod-self.Bridges
+    mock_netmodel_call_getParameters_callback2(&query_lo, (mock_netmodel_parameters_pair_t[]) {
+        {"bridge1_alias", "bridge1"},
+        {"bridge2", "bridge2_bad_param"},
+        {"notallowedbridge_alias", "notallowedbridge"},
+        {NULL, NULL}
+    });
 
     gmap_self_disco_delete(&disco);
     gmap_self_selfdev_delete(&selfdev);
@@ -149,12 +190,20 @@ void test_gmap_self_disco_bridge_from_start(UNUSED void** state) {
 
     // GIVEN a disco, and a netmodel query that will trigger callback
     //       immediately upon query creation and not after eventloop was re-entered.
-    mock_netmodel_query_t query_lo = {.intf1 = "notallowedbridge1", .intf2 = "bridge1", .intf3 = "notallowedbridge2"};
+    mock_netmodel_query_t query_lo = {
+        .pairs = (mock_netmodel_parameters_pair_t[]) {
+            {.key = "notallowedbridge1", .value = "notallowedbridge1"},
+            {.key = "bridge1", .value = "bridge1"},
+            {.key = "notallowedbridge2", .value = "notallowedbridge2"},
+            { NULL }
+        },
+        NULL
+    };
     ok = gmap_self_disco_new(&disco, selfdev);
     assert_true(ok);
 
     // EXPECT the netmodel query to be opened and a new bridge to be created for "bridge1".
-    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &query_lo);
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &query_lo);
     mock_gmap_self_bridge_expect_new(&bridge1);
     mock_netmodel_expect_openQuery_getIntfs("bridge1", "eth_intf || ssid || wds || moca", "down", &query_br1);
 
@@ -179,7 +228,7 @@ void test_gmap_self_disco_appear_bridge_fail_create(UNUSED void** state) {
     mock_gmap_self_bridge_t bridge1 = {.bridge.name = (char*) "bridge1", .selfdev = selfdev};
 
     // GIVEN a running discovery
-    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &query_lo);
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -191,7 +240,7 @@ void test_gmap_self_disco_appear_bridge_fail_create(UNUSED void** state) {
     // and expect close query (not tracked)
 
     // WHEN a new bridge appears
-    mock_netmodel_call_getintf_callback(&query_lo, "bridge1", NULL, NULL);
+    mock_netmodel_call_getParameters_callback(&query_lo, "bridge1", "bridge1");
 
     // EXPECT bridge will be attempted to create again
     bridge1.fail_on_create = false;
@@ -199,7 +248,7 @@ void test_gmap_self_disco_appear_bridge_fail_create(UNUSED void** state) {
     mock_netmodel_expect_openQuery_getIntfs("bridge1", "eth_intf || ssid || wds || moca", "down", &query_br1);
 
     // WHEN the bridge is still present according to NetModel
-    mock_netmodel_call_getintf_callback(&query_lo, "bridge1", NULL, NULL);
+    mock_netmodel_call_getParameters_callback(&query_lo, "bridge1", "bridge1");
 
     gmap_self_disco_delete(&disco);
     gmap_self_selfdev_delete(&selfdev);
@@ -228,7 +277,12 @@ static void s_create_some_bridges(gmap_self_selfdev_t* selfdev, some_bridges_t* 
     mock_gmap_self_bridge_expect_new(&queries->br2);
     mock_netmodel_expect_openQuery_getIntfs("bridge3", "eth_intf || ssid || wds || moca", "down", &queries->query_br3);
     mock_gmap_self_bridge_expect_new(&queries->br3);
-    mock_netmodel_call_getintf_callback(&queries->query_lo, "bridge1", "bridge2", "bridge3");
+    mock_netmodel_call_getParameters_callback2(&queries->query_lo, (mock_netmodel_parameters_pair_t[]) {
+        {"bridge1", "bridge1"},
+        {"bridge2", "bridge2"},
+        {"bridge3", "bridge3"},
+        {NULL, NULL}
+    });
     amxut_bus_handle_events();
 }
 
@@ -239,14 +293,67 @@ void test_gmap_self_disco_disappear_bridge(UNUSED void** state) {
     some_bridges_t bridges = {0};
 
     // GIVEN discovery with some bridges
-    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
     s_create_some_bridges(selfdev, &bridges);
 
     // WHEN a bridge disappears
-    mock_netmodel_call_getintf_callback(&bridges.query_lo, "bridge1", "bridge3", NULL);
+    mock_netmodel_call_getParameters_callback2(&bridges.query_lo, (mock_netmodel_parameters_pair_t[]) {
+        {"bridge1", "bridge1"},
+        {"bridge3", "bridge3"},
+        {NULL, NULL}
+    });
+
+    // THEN that bridge is deleted
+    // (and query on bridge is closed, but we currently don't track this)
+    assert_int_equal(0, bridges.br1.deletion_count);
+    assert_int_equal(1, bridges.br2.deletion_count);
+    assert_int_equal(0, bridges.br3.deletion_count);
+
+    gmap_self_disco_delete(&disco);
+    gmap_self_selfdev_delete(&selfdev);
+}
+
+void test_gmap_self_disco_disappear_bridge_interface_alias(UNUSED void** state) {
+    bool ok = false;
+    gmap_self_disco_t* disco = NULL;
+    gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
+    some_bridges_t bridges = {0};
+
+    // GIVEN discovery with some bridges
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &bridges.query_lo);
+    ok = gmap_self_disco_new(&disco, selfdev);
+    ok &= gmap_self_disco_start(disco);
+    assert_true(ok);
+    bridges.br1.selfdev = selfdev;
+    bridges.br2.selfdev = selfdev;
+    bridges.br3.selfdev = selfdev;
+    bridges.br1.bridge.name = (char*) "bridge1_alias";
+    bridges.br2.bridge.name = (char*) "bridge2_alias";
+    bridges.br3.bridge.name = (char*) "bridge3_alias";
+    /* Note: ordering depends on hash table function used in variants. */
+    mock_netmodel_expect_openQuery_getIntfs("bridge1_alias", "eth_intf || ssid || wds || moca", "down", &bridges.query_br1);
+    mock_gmap_self_bridge_expect_new(&bridges.br1);
+    mock_netmodel_expect_openQuery_getIntfs("bridge3_alias", "eth_intf || ssid || wds || moca", "down", &bridges.query_br3);
+    mock_gmap_self_bridge_expect_new(&bridges.br3);
+    mock_netmodel_expect_openQuery_getIntfs("bridge2_alias", "eth_intf || ssid || wds || moca", "down", &bridges.query_br2);
+    mock_gmap_self_bridge_expect_new(&bridges.br2);
+    mock_netmodel_call_getParameters_callback2(&bridges.query_lo, (mock_netmodel_parameters_pair_t[]) {
+        {"bridge1_alias", "bridge1"},
+        {"bridge2_alias", "bridge2"},
+        {"bridge3_alias", "bridge3"},
+        {NULL, NULL}
+    });
+    amxut_bus_handle_events();
+
+    // WHEN a bridge disappears
+    mock_netmodel_call_getParameters_callback2(&bridges.query_lo, (mock_netmodel_parameters_pair_t[]) {
+        {"bridge1_alias", "bridge1"},
+        {"bridge3_alias", "bridge3"},
+        {NULL, NULL}
+    });
 
     // THEN that bridge is deleted
     // (and query on bridge is closed, but we currently don't track this)
@@ -266,7 +373,7 @@ void test_gmap_self_disco_appear_eth(UNUSED void** state) {
     mock_gmap_self_eth_t my_port = {.eth.name = (char*) "my_port", .eth.bridge = &bridges.br2.bridge };
 
     // GIVEN discovery with some bridges
-    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -293,7 +400,7 @@ void test_gmap_self_disco_appear_vap(UNUSED void** state) {
     mock_gmap_self_eth_t my_port = {.eth.name = (char*) "ssid-vap2g0priv", .eth.bridge = &bridges.br2.bridge, .is_wifi = true};
 
     // GIVEN discovery with some bridges
-    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -322,9 +429,9 @@ void test_gmap_self_disco_eth_from_start(UNUSED void** state) {
     // GIVEN a search-ethernet-ports and a search-bridge netmodel query that upon opening
     //       immediately calls its callback
     //       instead of calling callback from eventloop
-    mock_netmodel_query_t query_lo = { .intf1 = "my_bridge" };
+    mock_netmodel_query_t query_lo = { .key = "my_bridge", .value = "my_bridge" };
     mock_netmodel_query_t query_br1 = { .intf1 = "my_port" };
-    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &query_lo);
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &query_lo);
     mock_netmodel_expect_openQuery_getIntfs("my_bridge", "eth_intf || ssid || wds || moca", "down", &query_br1);
 
     // AND there is no VLAN-connected eth port
@@ -353,7 +460,7 @@ void test_gmap_self_disco_move_eth_first_remove_received(UNUSED void** state) {
     mock_gmap_self_eth_t movable_port = {.eth.name = (char*) "movable_port", .eth.bridge = &bridges.br1.bridge };
 
     // GIVEN bridge discovery with some eth ports
-    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -395,7 +502,7 @@ void test_gmap_self_disco_move_eth_first_add_received(UNUSED void** state) {
     mock_gmap_self_eth_t movable_port = {.eth.name = (char*) "movable_port", .eth.bridge = &bridges.br1.bridge };
 
     // GIVEN bridge discovery with some eth ports
-    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -432,7 +539,7 @@ void test_gmap_self_disco_remove_eth(UNUSED void** state) {
     mock_gmap_self_eth_t ethport = {.eth.name = (char*) "port", .eth.bridge = &bridges.br1.bridge };
 
     // GIVEN bridge discovery with an eth port
-    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -462,7 +569,7 @@ void test_gmap_self_disco_brige_of_eth_disappears(UNUSED void** state) {
     mock_gmap_self_eth_t ethport = {.eth.name = (char*) "port", .eth.bridge = &bridges.br1.bridge };
     gmap_self_selfdev_t* selfdev = test_setup_create_selfdev();
     gmap_self_disco_t* disco = NULL;
-    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -475,7 +582,11 @@ void test_gmap_self_disco_brige_of_eth_disappears(UNUSED void** state) {
     mock_gmap_self_eth_expect_set_bridge(&ethport, NULL);
 
     // WHEN the bridge disappears
-    mock_netmodel_call_getintf_callback(&bridges.query_lo, "bridge2", "bridge3", NULL);
+    mock_netmodel_call_getParameters_callback2(&bridges.query_lo, (mock_netmodel_parameters_pair_t[]) {
+        {"bridge2", "bridge2"},
+        {"bridge3", "bridge3"},
+        {NULL, NULL}
+    });
 
     // THEN the eth port is not deleted
     assert_int_equal(0, bridges.br3.deletion_count);
@@ -501,7 +612,7 @@ void test_gmap_self_disco_vlan_link_ignored(UNUSED void** state) {
      */
 
     // GIVEN discovery with some bridges
-    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);
@@ -537,7 +648,7 @@ void test_gmap_self_disco_vlan_link_other_bridge(UNUSED void** state) {
     };
 
     // GIVEN discovery with some bridges
-    mock_netmodel_expect_openQuery_getIntfs("resolver", "bridge", "all", &bridges.query_lo);
+    mock_netmodel_expect_openQuery_getParameters("resolver", "InterfaceAlias", "bridge", "all", &bridges.query_lo);
     ok = gmap_self_disco_new(&disco, selfdev);
     ok &= gmap_self_disco_start(disco);
     assert_true(ok);

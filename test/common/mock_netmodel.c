@@ -330,6 +330,8 @@ netmodel_query_t* __wrap_netmodel_openQuery_getParameters(const char* intf,
             rv->intfname = strdup(intf);
             if(rv->key != NULL) {
                 mock_netmodel_call_getParameters_callback(rv, rv->key, rv->value);
+            } else if(rv->pairs != NULL) {
+                mock_netmodel_call_getParameters_callback2(rv, rv->pairs);
             }
         }
 
@@ -362,6 +364,19 @@ void mock_netmodel_call_getParameters_callback(mock_netmodel_query_t* query, con
     amxc_var_set_type(&query_result_data, AMXC_VAR_ID_HTABLE);
     assert_non_null(query->intfname);
     amxc_var_add_new_key_cstring_t(&query_result_data, key, value);
+    query->callback(NULL, &query_result_data, query->userdata);
+    amxc_var_clean(&query_result_data);
+    amxut_bus_handle_events();
+}
+
+void mock_netmodel_call_getParameters_callback2(mock_netmodel_query_t* query, const mock_netmodel_parameters_pair_t* pairs) {
+    amxc_var_t query_result_data;
+    amxc_var_init(&query_result_data);
+    amxc_var_set_type(&query_result_data, AMXC_VAR_ID_HTABLE);
+    assert_non_null(query->intfname);
+    for(; pairs != NULL && pairs->key != NULL; ++pairs) {
+        amxc_var_add_new_key_cstring_t(&query_result_data, pairs->key, pairs->value);
+    }
     query->callback(NULL, &query_result_data, query->userdata);
     amxc_var_clean(&query_result_data);
     amxut_bus_handle_events();
