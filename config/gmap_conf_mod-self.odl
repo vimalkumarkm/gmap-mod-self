@@ -11,13 +11,13 @@
                  * then it is possible the bridge is also not created in gmap.
                  *
                  * An element in this list is the name of the bridge. The name of the bridge is the
-                 * value of the Alias parameter of the corresponding NetModel bridge instance
-                 * (i.e. the value of NetModel.Intf.i.Alias).
+                 * value of the InterfaceAlias parameter of the corresponding NetModel bridge instance
+                 * (i.e. the value of NetModel.Intf.i.InterfaceAlias).
                  *
                  * @version 1.0
                  */
                 %persistent csv_string Bridges {
-                    default "bridge-lan_bridge,bridge-guest_bridge";
+                    default "lan_bridge,guest_bridge";
                 }
             }
         }   
