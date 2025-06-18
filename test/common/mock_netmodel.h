@@ -74,6 +74,10 @@
 
 /** transparent type */
 typedef struct {
+    const char* key;
+    const char* value;
+} mock_netmodel_parameters_pair_t;
+typedef struct {
     void* userdata;
     netmodel_callback_t callback;
     char* intfname;
@@ -84,6 +88,7 @@ typedef struct {
     /** Initial query result for queries that give hashtables */
     const char* key;
     const char* value;
+    const mock_netmodel_parameters_pair_t* pairs;
     /** Initial query result for queries that get their data from a json file */
     const char* init_cb_data_json;
 } mock_netmodel_query_t;
@@ -167,6 +172,7 @@ void mock_netmodel_expect_openQuery_getParameters(const char* expect_intf,
                                                   const char* expect_traverse,
                                                   mock_netmodel_query_t* returnvalue);
 void mock_netmodel_call_getParameters_callback(mock_netmodel_query_t* query, const char* key, const char* value);
+void mock_netmodel_call_getParameters_callback2(mock_netmodel_query_t* query, const mock_netmodel_parameters_pair_t* pairs);
 
 bool __wrap_netmodel_hasFlag(const char* const interface,
                              const char* const flag,
