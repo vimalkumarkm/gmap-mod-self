@@ -183,7 +183,7 @@ static void s_delete_disappearing_bridges(gmap_self_disco_t* disco, const amxc_v
     amxc_htable_for_each(it, &disco->disco_bridges) {
         gmap_self_disco_bridge_t* disco_bridge = amxc_htable_it_get_data(it, gmap_self_disco_bridge_t, it);
         const char* bridge_name = gmap_self_bridge_name(disco_bridge->bridge);
-        if(!gmap_self_util_varlist_contains_cstring(bridgelist, bridge_name)) {
+        if(GET_ARG(bridgelist, bridge_name) == NULL) {
             s_delete_bridge_and_gmap_device_and_unlink_eths(disco, disco_bridge);
         }
     }
@@ -198,13 +198,14 @@ static void s_add_new_bridges(gmap_self_disco_t* disco, const amxc_var_t* bridge
 
     amxc_var_for_each(bridge_var, bridgelist) {
         const char* bridge_name = amxc_var_constcast(cstring_t, bridge_var);
-        amxc_htable_it_t* it = amxc_htable_get(&disco->disco_bridges, bridge_name);
+        const char* bridge_alias = amxc_var_key(bridge_var);
+        amxc_htable_it_t* it = amxc_htable_get(&disco->disco_bridges, bridge_alias);
         if(!gmap_self_util_csv_contains_cstring(allowed_bridges, bridge_name)) {
             SAH_TRACEZ_INFO(ME, "Not adding bridge %s because not allowed by Devices.Config." GMAP_CONFIG_BRIDGES_MODULE_NAME "." GMAP_CONFIG_BRIDGES, bridge_name);
             continue;
         }
         if(it == NULL) {
-            s_create_bridge(disco, bridge_name);
+            s_create_bridge(disco, bridge_alias);
         }
     }
 exit:
@@ -382,7 +383,7 @@ bool gmap_self_disco_start(gmap_self_disco_t* disco) {
     // Note: "resolver" is always available in Netmodel ("ip-loopback" is not immediately available
     //       during startup). This is important because running a query on an interface that is not
     //       available yet, fails.
-    disco->bridge_disco_query = netmodel_openQuery_getIntfs("resolver", "gmap-self", "bridge", netmodel_traverse_all, s_on_bridge_list_cbf, disco);
+    disco->bridge_disco_query = netmodel_openQuery_getParameters("resolver", "gmap-self", "InterfaceAlias", "bridge", netmodel_traverse_all, s_on_bridge_list_cbf, disco);
     when_null_trace(disco->bridge_disco_query, exit, ERROR, "Error creating query");
 
     // Trace-log to be able to diagnose very rare case of query not opening if it happens again.
