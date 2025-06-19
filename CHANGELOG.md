@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.9.0 - 2025-06-19(12:56:22 +0000)
+
+### Other
+
+- - [gmap][gmap-mod-self] Support dynamic NetModel bridge names.
+
 ## Release v1.8.0 - 2025-06-04(06:55:55 +0000)
 
 ### Other
