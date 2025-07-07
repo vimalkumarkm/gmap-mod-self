@@ -76,6 +76,50 @@
 #define ME "mod-self"
 #define LINK_DATASOURCE "mod-self"
 
+static int isdot(int ch) {
+    return ch == '.';
+}
+
+static amxs_status_t interfacepath_defaults_cb(const amxs_sync_entry_t* entry,
+                                               amxs_sync_direction_t direction,
+                                               const amxc_var_t* input,
+                                               amxc_var_t* output,
+                                               void* priv) {
+    bool default_iface = (bool) priv;
+    amxs_status_t status;
+    amxc_var_t* var;
+    const char* value;
+
+    status = amxs_sync_param_copy_trans_cb(entry, direction, input, output, NULL);
+    when_failed(status, exit);
+    when_false(default_iface, exit);
+
+    var = GET_ARG(GET_ARG(output, "parameters"), "Layer1Interface");
+    when_null(var, exit);
+
+    value = GET_CHAR(var, NULL);
+    if((value == NULL) || (value[0] == '\0')) {
+        /* The synced Layer1Interface parameter of the underlying interface is
+         * set to the empty string. As a fallback, default to the interface path
+         * from whence we tried to sync the data, making sure it's a valid
+         * tr181 path. */
+        amxc_string_t new_value;
+        amxc_string_init(&new_value, 0);
+        amxc_string_set(&new_value, GET_CHAR(input, "path"));
+        if(strncmp(amxc_string_get(&new_value, 0), "Device.", 7) != 0) {
+            amxc_string_prepend(&new_value, "Device.", 7);
+        }
+        amxc_string_trimr(&new_value, isdot);
+
+        SAH_TRACEZ_INFO(ME, "Missing lower layers for %s, reverting to default '%s'",
+                        GET_CHAR(input, "path"), amxc_string_get(&new_value, 0));
+        amxc_var_push(cstring_t, var, amxc_string_take_buffer(&new_value));
+        amxc_string_clean(&new_value);
+    }
+
+exit:
+    return status;
+}
 
 static amxs_status_t interfacepath_param_cb(UNUSED const amxs_sync_entry_t* entry,
                                             UNUSED amxs_sync_direction_t direction,
@@ -85,10 +129,13 @@ static amxs_status_t interfacepath_param_cb(UNUSED const amxs_sync_entry_t* entr
     amxs_status_t ret = amxs_status_ok;
     gmap_self_eth_t* eth = (gmap_self_eth_t*) priv;
     char* gmap_path = gmap_self_util_get_gmap_abs_path(eth->name);
+    bool is_wds;
 
     amxc_string_init(&wifi_path, 0);
     amxc_string_set(&wifi_path, GETP_CHAR(data, "parameters.Layer1Interface"));
     amxc_string_replace(&wifi_path, "Device.", "", 1);
+
+    is_wds = NULL != strstr(amxc_string_get(&wifi_path, 0), "WDS.");
 
     if(eth->sync_ctx_wifi) {
         amxs_sync_ctx_delete(&(eth->sync_ctx_wifi));
@@ -96,7 +143,7 @@ static amxs_status_t interfacepath_param_cb(UNUSED const amxs_sync_entry_t* entr
     }
 
     ret = amxs_sync_ctx_new(&(eth->sync_ctx_wifi), amxc_string_get(&wifi_path, 0), gmap_path, AMXS_SYNC_ONLY_A_TO_B);
-    ret |= amxs_sync_ctx_add_new_param(eth->sync_ctx_wifi, "LowerLayers", "Layer1Interface", 0, amxs_sync_param_copy_trans_cb, gmap_self_util_set_action_cb, NULL);
+    ret |= amxs_sync_ctx_add_new_param(eth->sync_ctx_wifi, "LowerLayers", "Layer1Interface", 0, interfacepath_defaults_cb, gmap_self_util_set_action_cb, (void*) is_wds);
     when_failed_trace(ret, exit, ERROR, "amxs_sync failed for '%s%s' to '%s%s'", amxc_string_get(&wifi_path, 0), "LowerLayers", gmap_path, "Layer1Interface");
 
     ret |= amxs_sync_ctx_start_sync(eth->sync_ctx_wifi);
