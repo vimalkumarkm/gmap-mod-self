@@ -45,6 +45,14 @@
                 default false;
             }
         }
+
+        object WDS[]{
+            %unique %key string Alias;
+            string Name;
+            string LowerLayers{
+                default "";
+            }
+        }
     }
 }
 
@@ -52,6 +60,14 @@
     object WiFi.SSID {
         instance add(2, "vap2g0priv"){
             parameter LowerLayers = "Device.WiFi.Radio.1";
+        }
+    }
+    object WiFi.WDS {
+        instance add(13, "wds6g0backhaul0"){
+            parameter LowerLayers = "Device.WiFi.Radio.3";
+        }
+        instance add(11, "wds5g0priv2"){
+            parameter LowerLayers = "";
         }
     }
 }

@@ -223,6 +223,86 @@ void test_gmap_self_eth_new__moca(UNUSED void** state) {
     gmap_self_eth_delete(&eth);
 }
 
+void test_gmap_self_eth_new__wds(UNUSED void** state) {
+    // GIVEN an eth in netmodel, a bridge
+    bool ok = false;
+    gmap_self_eth_t* eth = NULL;
+    mock_netmodel_query_t mac_query = {.key = "somedev", .value = "12:34:56:ab:cd:ef" };
+    // bridge:
+    mock_gmap_self_bridge_t mock_bridge = {.bridge.name = (char*) "bridge-lan_bridge" };
+    gmap_self_bridge_t* bridge = &mock_bridge.bridge;
+    // eth in netmodel:
+    mock_netmodel_expect_openQuery_getParameters("wds6g0backhaul0", "MACAddress", NULL, "up", &mac_query);
+    s_create_netmodel_vap();
+
+    // EXPECT netmodel will say the interface is a wifi interface
+    mock_netmodel_expect_hasFlag("wds6g0backhaul0", "ssid", NULL, netmodel_traverse_this, true);
+
+    // EXPECT the vap in gmap to be created, with correct name, flags
+    mock_gmap_expect_createDevice("wds6g0backhaul0", "gmap-self", "self lan protected mac wifi vap interface", true, NULL, true);
+
+    // EXPECT "Active" field of device to be set
+    mock_gmap_expect_setActive("wds6g0backhaul0", true, true);
+
+    // EXPECT bridge to be parent of vap
+    mock_gmap_expect_linkReplace("bridge-lan_bridge", "wds6g0backhaul0", NULL, "mod-self", true);
+
+
+    // WHEN asking to create the vap in gmap
+    ok = gmap_self_eth_new(&eth, bridge, "wds6g0backhaul0");
+    amxut_bus_handle_events();
+
+    // THEN the fields are synced
+    assert_true(ok);
+    assert_non_null(eth);
+    mock_gmap_assert_device_param_string("wds6g0backhaul0", "PhysAddress", "12:34:56:ab:cd:ef");
+    mock_gmap_assert_device_param_uint32("wds6g0backhaul0", "NetDevIndex", 42);
+    mock_gmap_assert_device_param_string("wds6g0backhaul0", "NetDevName", "wlan3.0");
+    mock_gmap_assert_device_param_string("wds6g0backhaul0", "Layer1Interface", "Device.WiFi.Radio.3");
+
+    gmap_self_eth_delete(&eth);
+}
+
+void test_gmap_self_eth_new__wds_default(UNUSED void** state) {
+    // GIVEN an eth in netmodel, a bridge
+    bool ok = false;
+    gmap_self_eth_t* eth = NULL;
+    mock_netmodel_query_t mac_query = {.key = "somedev", .value = "12:34:56:ab:cd:ef" };
+    // bridge:
+    mock_gmap_self_bridge_t mock_bridge = {.bridge.name = (char*) "bridge-lan_bridge" };
+    gmap_self_bridge_t* bridge = &mock_bridge.bridge;
+    // eth in netmodel:
+    mock_netmodel_expect_openQuery_getParameters("wds5g0priv2", "MACAddress", NULL, "up", &mac_query);
+    s_create_netmodel_vap();
+
+    // EXPECT netmodel will say the interface is a wifi interface
+    mock_netmodel_expect_hasFlag("wds5g0priv2", "ssid", NULL, netmodel_traverse_this, true);
+
+    // EXPECT the vap in gmap to be created, with correct name, flags
+    mock_gmap_expect_createDevice("wds5g0priv2", "gmap-self", "self lan protected mac wifi vap interface", true, NULL, true);
+
+    // EXPECT "Active" field of device to be set
+    mock_gmap_expect_setActive("wds5g0priv2", true, true);
+
+    // EXPECT bridge to be parent of vap
+    mock_gmap_expect_linkReplace("bridge-lan_bridge", "wds5g0priv2", NULL, "mod-self", true);
+
+
+    // WHEN asking to create the vap in gmap
+    ok = gmap_self_eth_new(&eth, bridge, "wds5g0priv2");
+    amxut_bus_handle_events();
+
+    // THEN the fields are synced
+    assert_true(ok);
+    assert_non_null(eth);
+    mock_gmap_assert_device_param_string("wds5g0priv2", "PhysAddress", "12:34:56:ab:cd:ef");
+    mock_gmap_assert_device_param_uint32("wds5g0priv2", "NetDevIndex", 33);
+    mock_gmap_assert_device_param_string("wds5g0priv2", "NetDevName", "wlan2.2");
+    mock_gmap_assert_device_param_string("wds5g0priv2", "Layer1Interface", "Device.WiFi.WDS.11");
+
+    gmap_self_eth_delete(&eth);
+}
+
 void test_gmap_self_eth_new__create_dev_failed(UNUSED void** state) {
     bool ok = false;
     gmap_self_eth_t* eth = NULL;

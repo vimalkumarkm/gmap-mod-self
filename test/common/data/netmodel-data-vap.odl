@@ -100,5 +100,35 @@
                 }
             }
         }
+        instance add("wds6g0backhaul0") {
+            parameter Name="wlan2";
+            parameter Flags="wds netdev netdev-bound enabled netdev-up up wds-up";
+            parameter InterfaceAlias="wds6g0backhaul0";
+            parameter InterfacePath="Device.WiFi.WDS.13.";
+            parameter Status=true;
+            
+            parameter NetDevIndex=42;
+            parameter NetDevName="wlan3.0";
+            object ULIntf {
+                instance add(){
+                    parameter Name="bridge-wlan_port2";
+                }
+            }
+        }
+        instance add("wds5g0priv2") {
+            parameter Name="wlan2";
+            parameter Flags="wds netdev netdev-bound enabled netdev-up up wds-up";
+            parameter InterfaceAlias="wds5g0priv2";
+            parameter InterfacePath="Device.WiFi.WDS.11.";
+            parameter Status=true;
+            
+            parameter NetDevIndex=33;
+            parameter NetDevName="wlan2.2";
+            object ULIntf {
+                instance add(){
+                    parameter Name="bridge-wlan_port2";
+                }
+            }
+        }
     }
 }
