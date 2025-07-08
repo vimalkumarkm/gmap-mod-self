@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.10.0 - 2025-07-08(09:41:14 +0000)
+
+### Other
+
+- - [gmap-mod-self] WDS layer1Interface fall back to WDS interface path itself
+
 ## Release v1.9.0 - 2025-06-19(12:56:22 +0000)
 
 ### Other

@@ -1,3 +1,9 @@
+gmap-mod-self (1.10.0) unstable; urgency=medium
+
+  * - [gmap-mod-self] WDS layer1Interface fall back to WDS interface path itself
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 08 Jul 2025 09:41:15 +0000
+
 gmap-mod-self (1.9.0) unstable; urgency=medium
 
   * - [gmap][gmap-mod-self] Support dynamic NetModel bridge names.
