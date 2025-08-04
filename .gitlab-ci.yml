@@ -1,8 +1,2 @@
-variables:
-  BUILD_DEPS: libamxc libamxj libamxd libamxp libamxb libamxo libamxs libgmap-client libgmap-ext sah-lib-sahtrace-dev libyajl-dev libnetmodel
-  TEST_DEPS: "libamxut amxb-dummy"
-  BUILD_TARGET: gmap-mod-self
-  PC_DOC_GEN: "off"
-
 include:
-  - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/main/ambiorix-default-pipeline.yml'
+  - remote: 'https://gitlab.com/prpl-foundation/tooling/yml-templates/raw/main/.component-pipeline.yml'
