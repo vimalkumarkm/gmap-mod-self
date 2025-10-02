@@ -1,7 +1,7 @@
 %define {
     select Devices {
         select Config {
-            object mod-self {
+            %persistent object mod-self {
                 /**
                  * List of bridges that have to be populated in gmap.
                  * 
