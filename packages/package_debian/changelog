@@ -1,3 +1,8 @@
+gmap-mod-self (1.10.1) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 02 Oct 2025 09:42:20 +0000
+
 gmap-mod-self (1.10.0) unstable; urgency=medium
 
   * - [gmap-mod-self] WDS layer1Interface fall back to WDS interface path itself
