@@ -130,12 +130,16 @@ static amxs_status_t interfacepath_param_cb(UNUSED const amxs_sync_entry_t* entr
     gmap_self_eth_t* eth = (gmap_self_eth_t*) priv;
     char* gmap_path = gmap_self_util_get_gmap_abs_path(eth->name);
     bool is_wds;
+    const char* source = "LowerLayers";
 
     amxc_string_init(&wifi_path, 0);
     amxc_string_set(&wifi_path, GETP_CHAR(data, "parameters.Layer1Interface"));
     amxc_string_replace(&wifi_path, "Device.", "", 1);
 
     is_wds = NULL != strstr(amxc_string_get(&wifi_path, 0), "WDS.");
+    if(is_wds) {
+        source = "RadioReference";
+    }
 
     if(eth->sync_ctx_wifi) {
         amxs_sync_ctx_delete(&(eth->sync_ctx_wifi));
@@ -143,8 +147,8 @@ static amxs_status_t interfacepath_param_cb(UNUSED const amxs_sync_entry_t* entr
     }
 
     ret = amxs_sync_ctx_new(&(eth->sync_ctx_wifi), amxc_string_get(&wifi_path, 0), gmap_path, AMXS_SYNC_ONLY_A_TO_B);
-    ret |= amxs_sync_ctx_add_new_param(eth->sync_ctx_wifi, "LowerLayers", "Layer1Interface", 0, interfacepath_defaults_cb, gmap_self_util_set_action_cb, (void*) is_wds);
-    when_failed_trace(ret, exit, ERROR, "amxs_sync failed for '%s%s' to '%s%s'", amxc_string_get(&wifi_path, 0), "LowerLayers", gmap_path, "Layer1Interface");
+    ret |= amxs_sync_ctx_add_new_param(eth->sync_ctx_wifi, source, "Layer1Interface", 0, interfacepath_defaults_cb, gmap_self_util_set_action_cb, (void*) is_wds);
+    when_failed_trace(ret, exit, ERROR, "amxs_sync failed for '%s%s' to '%s%s'", amxc_string_get(&wifi_path, 0), source, gmap_path, "Layer1Interface");
 
     ret |= amxs_sync_ctx_start_sync(eth->sync_ctx_wifi);
     when_failed_trace(ret, exit, ERROR, "Failed starting sync");

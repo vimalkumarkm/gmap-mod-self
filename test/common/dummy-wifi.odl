@@ -52,6 +52,9 @@
             string LowerLayers{
                 default "";
             }
+            string RadioReference{
+                default "";
+            }
         }
     }
 }
@@ -64,10 +67,10 @@
     }
     object WiFi.WDS {
         instance add(13, "wds6g0backhaul0"){
-            parameter LowerLayers = "Device.WiFi.Radio.3";
+            parameter RadioReference = "Device.WiFi.Radio.3";
         }
         instance add(11, "wds5g0priv2"){
-            parameter LowerLayers = "";
+            parameter RadioReference = "";
         }
     }
 }
