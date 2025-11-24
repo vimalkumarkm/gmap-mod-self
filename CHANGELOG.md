@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.11.0 - 2025-11-24(14:59:26 +0000)
+
+### Other
+
+- - [gmap-mod-self] Take WDS Radio ref from Radio.WDS.{i}.RadioReference
+
 ## Release v1.10.1 - 2025-10-02(09:42:20 +0000)
 
 ## Release v1.10.0 - 2025-07-08(09:41:14 +0000)
