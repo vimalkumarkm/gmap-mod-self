@@ -32,7 +32,7 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/gmap-mod-self.odl $(DEST)/etc/amx/gmap-client/modules/gmap-mod-self.odl
 	$(INSTALL) -D -p -m 0644 config/gmap_conf_mod-self.odl $(DEST)/etc/amx/gmap-server/config/gmap_conf_mod-self.odl
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
-	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
+	ln -nsfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/gmap-client/modules/$(COMPONENT).so
 
 package: all
@@ -40,7 +40,7 @@ package: all
 	$(INSTALL) -D -p -m 0644 config/gmap_conf_mod-self.odl $(PKGDIR)/etc/amx/gmap-server/config/gmap_conf_mod-self.odl
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
 	rm -f $(PKGDIR)$(BINDIR)/$(COMPONENT)
-	ln -sfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/$(COMPONENT)
+	ln -nsfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/gmap-client/modules/$(COMPONENT).so
 	cd $(PKGDIR) && $(TAR) -czvf ../$(COMPONENT)-$(VERSION).tar.gz .
 	cp $(PKGDIR)../$(COMPONENT)-$(VERSION).tar.gz .
